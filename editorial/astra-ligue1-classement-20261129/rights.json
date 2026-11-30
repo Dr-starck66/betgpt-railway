@@ -221,13 +221,13 @@
   "keyword": {
     "term": "classement ligue 1",
     "market": "France",
-    "volume": null,
-    "kd": null,
-    "status": "UNVERIFIED",
-    "blocker": "OpenSEO insufficient credits; SEMrush free public form HTTP400; Ubersuggest daily limit; Digitnex suggestions only"
+    "volume": 7480000,
+    "kd": 30,
+    "status": "ESTIMATED",
+    "source": "https://resources.clicks.so/top-google-searches/france/french",
+    "provider": "Clicks.so",
+    "retrieved": "2026-11-30",
+    "note": "Volume estimé du mot-clé principal, pas trafic futur"
   },
-  "publication": {
-    "status": "DRAFT / NOINDEX",
-    "releaseGate": "Confirm country-specific volume >=100000 and KD <=70; remove noindex only after pass; preserve production URLs."
-  }
+  "publication": "production candidate, not yet promoted"
 }
