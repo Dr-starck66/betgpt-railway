@@ -1,0 +1,45 @@
+{
+  "photos": [
+    {
+      "src": "/assets/ligue1-classement-20261129/remplacements-20261202-cover.webp",
+      "w": 1200,
+      "h": 675,
+      "alt": "Présentation des équipes avant PSG-Lille au Parc des Princes en 2011",
+      "author": "Mickael Denet",
+      "source": "https://commons.wikimedia.org/wiki/File:PSG_-_Lille_Ligue_1.jpg",
+      "lic": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "label": "CC BY-SA 3.0",
+      "changes": "Recadrage 16:9 et conversion WebP."
+    },
+    {
+      "src": "/assets/ligue1-classement-20261129/offensive.jpg",
+      "w": 1440,
+      "h": 960,
+      "alt": "Action de jeu de Toulouse contre Lille en mai 2018",
+      "author": "Gaillac",
+      "source": "https://commons.wikimedia.org/wiki/File:Offensive_toulousaine,_Toulouse,_6_mai_2018_(TFC_-_LOSC).jpg",
+      "lic": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "label": "CC BY-SA 4.0",
+      "changes": "Redimensionnement d’affichage."
+    },
+    {
+      "src": "/assets/ligue1-classement-20261129/score.jpg",
+      "w": 1920,
+      "h": 1440,
+      "alt": "Tableau d’affichage du Steigerwaldstadion en Allemagne en 2006",
+      "author": "Christopher Voitus",
+      "source": "https://commons.wikimedia.org/wiki/File:Steigerwaldstadion-Score_board.JPG",
+      "lic": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "label": "CC BY-SA 3.0",
+      "changes": "Redimensionnement d’affichage."
+    }
+  ],
+  "coverSha256": "e8ecf292cb2fd9cb9fd842119b6c1542a9067fd3e0f5db6688ac88b48affe289",
+  "coverBlob": "ac156bf2db22b7c7c99076a14544305d2d273909",
+  "sourcePagesVerified": true,
+  "sources": [
+    "https://theifab.com/laws/latest/the-players/",
+    "https://www.theifab.com/news/the-ifab-introduces-further-measures-to-improve-match-flow-and-player-behaviour/",
+    "https://www.theifab.com/laws/latest/the-duration-of-the-match/"
+  ]
+}
