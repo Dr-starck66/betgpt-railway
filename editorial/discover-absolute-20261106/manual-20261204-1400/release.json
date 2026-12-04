@@ -1,0 +1,58 @@
+{
+  "brand": "BetGPT",
+  "host": "betgpt.live",
+  "lang": "fr",
+  "path": "/guides/tirs-au-but-score-match-qualification/",
+  "theme": "#19473a",
+  "description": "Distinguez le score du match, la prolongation, la séance de tirs au but et la qualification. Des exemples pour lire un résultat de coupe.",
+  "related": [
+    [
+      "Le journal BetGPT",
+      "/journal/"
+    ],
+    [
+      "Comprendre les probabilités 1N2",
+      "/guides/probabilites-1n2-calibration-football-explication-2026/"
+    ],
+    [
+      "Règles et analyse du VAR",
+      "/guides/var-football-2026-2027-verification-analyse-differences/"
+    ]
+  ],
+  "sources": [
+    [
+      "IFAB, Loi 10, issue d’un match",
+      "https://www.theifab.com/fr/laws/latest/determining-the-outcome-of-a-match/"
+    ],
+    [
+      "IFAB, Loi 7, durée d’un match",
+      "https://www.theifab.com/fr/laws/latest/the-duration-of-the-match/"
+    ],
+    [
+      "IFAB, glossaire des Lois du Jeu",
+      "https://theifab.com/laws/latest/glossary/football-terms/"
+    ]
+  ],
+  "url": "https://betgpt.live/guides/tirs-au-but-score-match-qualification/",
+  "assetPath": "/assets/editorial-20261204/tirs-au-but-score-match-qualification/",
+  "asset": "https://betgpt.live/assets/editorial-20261204/tirs-au-but-score-match-qualification/",
+  "routeFiles": {
+    "/guides/tirs-au-but-score-match-qualification/": "index.html",
+    "/": "home.html",
+    "/sitemap.xml": "sitemap.xml"
+  },
+  "checks": {
+    "wordCount": 1543,
+    "sourceSha256": "6b4e610b3ac8de682f8abdaa8cfcff1364a69072264bcb18018ac4fdb8c864d3",
+    "sourceLinks": 3,
+    "images": 3,
+    "distinctAssets": true,
+    "homeLinksBefore": 21,
+    "sitemapUrlsBefore": 68
+  },
+  "verificationSitemap": "/sitemap.xml",
+  "title": "Tirs au but et score du match, comment lire le résultat et la qualification",
+  "mode": "MANUAL",
+  "editorialProfile": "14:00 Europe/Paris",
+  "date": "2026-12-04"
+}
