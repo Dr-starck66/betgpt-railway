@@ -2,7 +2,7 @@
   "brand": "BetGPT",
   "host": "betgpt.live",
   "lang": "fr",
-  "path": "/guides/tirs-au-but-score-match-qualification/",
+  "path": "/guides/tirs-au-but-score-match-qualification",
   "theme": "#19473a",
   "description": "Distinguez le score du match, la prolongation, la séance de tirs au but et la qualification. Des exemples pour lire un résultat de coupe.",
   "related": [
@@ -33,17 +33,17 @@
       "https://theifab.com/laws/latest/glossary/football-terms/"
     ]
   ],
-  "url": "https://betgpt.live/guides/tirs-au-but-score-match-qualification/",
+  "url": "https://betgpt.live/guides/tirs-au-but-score-match-qualification",
   "assetPath": "/assets/editorial-20261204/tirs-au-but-score-match-qualification/",
   "asset": "https://betgpt.live/assets/editorial-20261204/tirs-au-but-score-match-qualification/",
   "routeFiles": {
-    "/guides/tirs-au-but-score-match-qualification/": "index.html",
+    "/guides/tirs-au-but-score-match-qualification": "index.html",
     "/": "home.html",
     "/sitemap.xml": "sitemap.xml"
   },
   "checks": {
     "wordCount": 1543,
-    "sourceSha256": "6b4e610b3ac8de682f8abdaa8cfcff1364a69072264bcb18018ac4fdb8c864d3",
+    "sourceSha256": "998ea4df0e485792741e72b2d962dd80b53d0149ec33bd49169f3ec3f1ea045b",
     "sourceLinks": 3,
     "images": 3,
     "distinctAssets": true,
