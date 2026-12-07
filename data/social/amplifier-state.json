@@ -3,7 +3,8 @@
   "sites": {
     "betgpt": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:20.104Z",
+      "lastCheckedAt": "2026-12-07T01:36:56.452Z",
+      "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "f60130248d48db11bc": {
           "url": "https://betgpt.live/actualites/manchester-city-18-points-verdict-financier-appel-sanctions-2026-10-12",
@@ -130,18 +131,17 @@
           "date": "2026-11-04T15:57:30.648Z",
           "seenAt": "2026-11-04T16:49:45.244Z"
         }
-      },
-      "sourceStatus": "VERIFIED"
+      }
     },
     "gamicnews": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:20.658Z",
-      "seen": {},
-      "sourceStatus": "VERIFIED"
+      "lastCheckedAt": "2026-12-07T01:36:56.739Z",
+      "sourceStatus": "BLOCKED_SOURCE",
+      "seen": {}
     },
     "bizarre": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:21.770Z",
+      "lastCheckedAt": "2026-12-07T01:36:57.724Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "113acfc5949a8ca9ca": {
@@ -158,7 +158,8 @@
     },
     "freehotels": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:22.491Z",
+      "lastCheckedAt": "2026-12-07T01:36:58.052Z",
+      "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "8d1925756df5539dba": {
           "url": "https://freehotels.info/news/fr/vignette-collection-grande-chine-2026/",
@@ -190,30 +191,30 @@
           "date": "2026-11-09",
           "seenAt": "2026-11-09T23:28:43.500Z"
         }
-      },
-      "sourceStatus": "VERIFIED"
+      }
     },
     "avocatbelgique": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:23.780Z",
+      "lastCheckedAt": "2026-12-07T01:36:58.657Z",
+      "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "b24e80016714b0bbd2": {
           "url": "https://avocat-belgique.com/actualites/frais-colis-hors-ue-novembre-2026/",
           "date": "2026-11-02T15:43:38.154Z",
           "seenAt": "2026-11-02T22:30:17.883Z"
         }
-      },
-      "sourceStatus": "VERIFIED"
+      }
     },
     "cibao": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:21.090Z",
-      "seen": {},
-      "sourceStatus": "VERIFIED"
+      "lastCheckedAt": "2026-12-07T01:36:57.134Z",
+      "sourceStatus": "BLOCKED_SOURCE",
+      "seen": {}
     },
     "andaluztarija": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-06T22:06:22.960Z",
+      "lastCheckedAt": "2026-12-07T01:36:58.368Z",
+      "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "c022035f3d7190f6f1": {
           "url": "https://andaluztarija.com/2021/03/17/concluyen-trabajo-tres-mesas-tecnicas-para-la-transferencia-de-la-variante/",
@@ -285,8 +286,7 @@
           "date": "Sun, 25 Oct 2026 00:00:00 GMT",
           "seenAt": "2026-10-25T18:19:58.471Z"
         }
-      },
-      "sourceStatus": "VERIFIED"
+      }
     }
   },
   "jobs": {
