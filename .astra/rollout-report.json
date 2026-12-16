@@ -3,7 +3,7 @@
   "profile": "betgpt-v1",
   "command": "apply",
   "target": "/home/runner/work/betgpt-railway/betgpt-railway/target",
-  "generatedAt": "2026-12-14T20:48:16.779Z",
+  "generatedAt": "2026-12-16T00:19:52.437Z",
   "status": "PASS",
   "bricks": [
     {
