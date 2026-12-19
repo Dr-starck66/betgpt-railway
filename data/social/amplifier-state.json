@@ -3,7 +3,7 @@
   "sites": {
     "betgpt": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:14.771Z",
+      "lastCheckedAt": "2026-12-19T22:04:00.677Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "f60130248d48db11bc": {
@@ -135,13 +135,13 @@
     },
     "gamicnews": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:15.155Z",
+      "lastCheckedAt": "2026-12-19T22:04:01.115Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "bizarre": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:16.052Z",
+      "lastCheckedAt": "2026-12-19T22:04:02.311Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "113acfc5949a8ca9ca": {
@@ -158,7 +158,7 @@
     },
     "freehotels": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:16.402Z",
+      "lastCheckedAt": "2026-12-19T22:04:02.833Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "8d1925756df5539dba": {
@@ -195,7 +195,7 @@
     },
     "avocatbelgique": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:17.153Z",
+      "lastCheckedAt": "2026-12-19T22:04:03.720Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "b24e80016714b0bbd2": {
@@ -207,13 +207,13 @@
     },
     "cibao": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:15.393Z",
+      "lastCheckedAt": "2026-12-19T22:04:01.519Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "andaluztarija": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-19T19:21:16.805Z",
+      "lastCheckedAt": "2026-12-19T22:04:03.292Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "c022035f3d7190f6f1": {
