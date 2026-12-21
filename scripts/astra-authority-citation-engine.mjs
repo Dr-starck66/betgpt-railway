@@ -166,6 +166,10 @@ function buildReadme(summary, hashes) {
 
 Generated: ${RUN_AT}
 
+Evidence source: ${JSON.stringify(summary.source)}
+
+Historical evidence is not current data.
+
 Canonical site: ${SITE}
 
 This package mirrors BetGPT's public evidence surfaces so journalists, analysts and independent reviewers can audit the same material without relying on marketing claims.
@@ -259,16 +263,31 @@ async function zenodoPublish(files, citation) {
 
 await fs.mkdir(OUT, { recursive: true });
 
-const [jsonRaw, csvRaw, radar] = await Promise.all([
-  fetchText(`${SITE}/evidence.json`),
-  fetchText(`${SITE}/evidence.csv`),
-  gdeltRadar(),
-]);
+const ARCHIVE_COMMIT = "7dd0f711aa64a6dce4e8307dbf6409ca00c8187a";
+const ARCHIVE = "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/" + ARCHIVE_COMMIT + "/data/authority";
+let source = { mode: "live", base: SITE };
+async function loadEvidence() {
+  try {
+    if (process.argv.includes("--historical")) throw new Error("Historical audit requested");
+    const pair = await Promise.all([fetchText(SITE + "/evidence.json"), fetchText(SITE + "/evidence.csv")]);
+    if (!Array.isArray(JSON.parse(pair[0]).items) || !pair[1].startsWith("id,matchId,")) throw new Error("Invalid live evidence");
+    return pair;
+  } catch (error) {
+    console.warn("ASTRA_AUTHORITY_LIVE_UNAVAILABLE", String(error));
+    if (process.argv.includes("--zenodo")) throw new Error("Historical fallback cannot auto-publish to Zenodo");
+    const pair = await Promise.all([fetchText(ARCHIVE + "/evidence.json"), fetchText(ARCHIVE + "/evidence.csv")]);
+    const d = JSON.parse(pair[0]);
+    if (d.count !== 992 || d.items?.length !== 80 || pair[1].trimEnd().split("\n").length !== 993) throw new Error("Historical archive structure mismatch");
+    source = { mode: "historical", base: ARCHIVE, commit: ARCHIVE_COMMIT, snapshotAt: "2026-10-28T07:34:56.423Z", liveVerified: false };
+    return pair;
+  }
+}
+const [[jsonRaw, csvRaw], radar] = await Promise.all([loadEvidence(), gdeltRadar()]);
 
 const evidence = JSON.parse(jsonRaw);
 const count = Number(evidence.count ?? (Array.isArray(evidence.items) ? evidence.items.length : 0));
 const hashes = { json: sha256(jsonRaw), csv: sha256(csvRaw) };
-const summary = { count, generatedAt: RUN_AT };
+const summary = { count, generatedAt: RUN_AT, source };
 
 const citation = {
   schema: "astra-authority-citation/v1",
@@ -283,10 +302,11 @@ const citation = {
     ledger: `${SITE}/ledger`,
     predictionHistory: `${SITE}/prediction-history`,
     precisionReport: `${SITE}/rapports/precision`,
-    evidenceJson: `${SITE}/evidence.json`,
-    evidenceCsv: `${SITE}/evidence.csv`,
+    evidenceJson: `${source.base}/evidence.json`,
+    evidenceCsv: `${source.base}/evidence.csv`,
   },
   hashes,
+  source,
   rows: count,
   caveat:
     "Performance figures must be quoted with sample size, market definition and methodology. Historical simulations are not realized profits.",
@@ -313,8 +333,8 @@ const outreach = radar.slice(0, 30).map((x) => ({
 }));
 
 await Promise.all([
-  fs.writeFile(files.evidenceJson, JSON.stringify(evidence, null, 2) + "\n"),
-  fs.writeFile(files.evidenceCsv, csvRaw.endsWith("\n") ? csvRaw : csvRaw + "\n"),
+  fs.writeFile(files.evidenceJson, jsonRaw),
+  fs.writeFile(files.evidenceCsv, csvRaw),
   fs.writeFile(files.citation, JSON.stringify(citation, null, 2) + "\n"),
   fs.writeFile(files.radar, JSON.stringify({ generatedAt: RUN_AT, items: radar }, null, 2) + "\n"),
   fs.writeFile(files.readme, buildReadme(summary, hashes)),
@@ -346,6 +366,6 @@ if (process.argv.includes("--zenodo")) {
 }
 
 console.log(
-  "ASTRA_AUTHORITY_CITATION_ENGINE_PASS",
-  JSON.stringify({ generatedAt: RUN_AT, rows: count, radar: radar.length, hashes }),
+  source.mode === "historical" ? "ASTRA_AUTHORITY_HISTORICAL_PARTIAL" : "ASTRA_AUTHORITY_CITATION_ENGINE_PASS",
+  JSON.stringify({ generatedAt: RUN_AT, rows: count, radar: radar.length, hashes, source }),
 );
