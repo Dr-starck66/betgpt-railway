@@ -3,7 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 const SITE = "https://betgpt.live";
-const OUT = path.resolve("data/authority");
+const OUT = path.resolve(process.env.ASTRA_AUTHORITY_OUT || "data/authority");
 const RUN_AT = new Date().toISOString();
 const ZENODO_TOKEN = String(process.env.ZENODO_TOKEN || "").trim();
 
@@ -201,8 +201,8 @@ Methodology: ${SITE}/methodology
 Ledger: ${SITE}/ledger  
 Prediction history: ${SITE}/prediction-history  
 Precision report: ${SITE}/rapports/precision  
-Evidence JSON: ${SITE}/evidence.json  
-Evidence CSV: ${SITE}/evidence.csv
+Evidence JSON: ${summary.source.base}/evidence.json  
+Evidence CSV: ${summary.source.base}/evidence.csv
 `;
 }
 
@@ -276,6 +276,12 @@ async function loadEvidence() {
     console.warn("ASTRA_AUTHORITY_LIVE_UNAVAILABLE", String(error));
     if (process.argv.includes("--zenodo")) throw new Error("Historical fallback cannot auto-publish to Zenodo");
     const pair = await Promise.all([fetchText(ARCHIVE + "/evidence.json"), fetchText(ARCHIVE + "/evidence.csv")]);
+    const expected = ["03afe8af03edcd224d709d1c66cc5f35746f8b59", "5d2619e42ca63a7ba372e64371a9a9dd0739d54d"];
+    for (let i = 0; i < pair.length; i++) {
+      const bytes = Buffer.from(pair[i], "utf8");
+      const actual = crypto.createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+      if (actual !== expected[i]) throw new Error("Historical archive Git blob mismatch: " + i);
+    }
     const d = JSON.parse(pair[0]);
     if (d.count !== 992 || d.items?.length !== 80 || pair[1].trimEnd().split("\n").length !== 993) throw new Error("Historical archive structure mismatch");
     source = { mode: "historical", base: ARCHIVE, commit: ARCHIVE_COMMIT, snapshotAt: "2026-10-28T07:34:56.423Z", liveVerified: false };
@@ -340,7 +346,9 @@ await Promise.all([
   fs.writeFile(files.readme, buildReadme(summary, hashes)),
   fs.writeFile(
     files.hfReadme,
-    `---\npretty_name: BetGPT Public Football Prediction Evidence\nlanguage:\n- fr\ntags:\n- football\n- sports\n- predictions\n- probability\n---\n\n# BetGPT Public Football Prediction Evidence\n\nCanonical source: ${SITE}/ledger\n\nThis dataset mirror contains the public BetGPT prediction evidence export. Use ${SITE}/methodology and ${SITE}/prediction-history to interpret the fields. Losses remain visible; missing values are not fabricated.\n\nPreferred citation: **BetGPT (betgpt.live), public football prediction register.**\n`,
+    `---\npretty_name: BetGPT Public Football Prediction Evidence\nlanguage:\n- fr\ntags:\n- football\n- sports\n- predictions\n- probability\n---\n\n# BetGPT Public Football Prediction Evidence\n\nEvidence source: ${JSON.stringify(source)}
+
+Historical archives are not current data.\n\nThis dataset mirror contains the public BetGPT prediction evidence export. Use ${SITE}/methodology and ${SITE}/prediction-history to interpret the fields. Losses remain visible; missing values are not fabricated.\n\nPreferred citation: **BetGPT (betgpt.live), public football prediction register.**\n`,
   ),
   fs.writeFile(
     files.zenodoMeta,
@@ -348,8 +356,7 @@ await Promise.all([
       {
         title: "BetGPT Public Football Prediction Evidence Dataset",
         upload_type: "dataset",
-        description:
-          "Public snapshot of BetGPT football predictions and audit metadata, with timestamped evidence exports and links to methodology and ledger.",
+        description: `Evidence snapshot (${source.mode}); source: ${source.base}. Historical archives are not current data.`,
         creators: [{ name: "BetGPT", affiliation: "betgpt.live" }],
         keywords: ["football", "sports predictions", "probability", "prediction audit"],
       },
