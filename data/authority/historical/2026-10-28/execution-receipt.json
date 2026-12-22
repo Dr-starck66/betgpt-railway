@@ -1,0 +1,18 @@
+{
+  "status": "HISTORICAL_ONLY",
+  "trigger": "INTERACTIVE_CLOUD_PRODUCTION_REVISION",
+  "sourceCommit": "4452a4d6f387647ddecc3e3b63288f966a99e3d8",
+  "node": "v22.24.0",
+  "runAt": "2026-12-22T02:53:08.242Z",
+  "liveHttp": 402,
+  "archiveRows": 992,
+  "radarCount": 80,
+  "checks": 10,
+  "checksPassed": 10,
+  "zenodoPublished": false,
+  "archives": {
+    "evidence.json": "55debf6096bb6f97796a3eafd9af78681dcb1726b062c62a64eebee81bd14132",
+    "evidence.csv": "c6029054ad674975c395f5a9b7f734263c4f1d436ac5bbe68711f80578096087"
+  },
+  "log": "(node:11) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `node --trace-warnings ...` to show where the warning was created)\nASTRA_AUTHORITY_LIVE_UNAVAILABLE Error: HTTP 402 https://betgpt.live/evidence.json\nASTRA_AUTHORITY_RADAR_SOURCE_PARTIAL (\"pronostics sportifs\" OR \"pronostics football\" OR \"site de pronostics\") Error: HTTP 503 https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22pronostics+sportifs%22+OR+%22pronostics+football%22+OR+%22site+de+pronostics%22%29&mode=artlist&maxrecords=25&timespan=7d&sort=datedesc&format=json\nASTRA_AUTHORITY_RADAR_SOURCE_PARTIAL (\"football prediction\" OR \"sports betting prediction\") AND (AI OR model OR data) Error: HTTP 503 https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22football+prediction%22+OR+%22sports+betting+prediction%22%29+AND+%28AI+OR+model+OR+data%29&mode=artlist&maxrecords=25&timespan=7d&sort=datedesc&format=json\nASTRA_AUTHORITY_RADAR_FALLBACK_PASS {\"sourceFailures\":2,\"items\":80}\nASTRA_AUTHORITY_HISTORICAL_PARTIAL {\"generatedAt\":\"2026-12-22T02:53:08.242Z\",\"rows\":992,\"radar\":80,\"hashes\":{\"json\":\"55debf6096bb6f97796a3eafd9af78681dcb1726b062c62a64eebee81bd14132\",\"csv\":\"c6029054ad674975c395f5a9b7f734263c4f1d436ac5bbe68711f80578096087\"},\"source\":{\"mode\":\"historical\",\"base\":\"https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority\",\"commit\":\"7dd0f711aa64a6dce4e8307dbf6409ca00c8187a\",\"snapshotAt\":\"2026-10-28T07:34:56.423Z\",\"liveVerified\":false,\"retrievedVia\":\"pinned-github\"}}\n"
+}

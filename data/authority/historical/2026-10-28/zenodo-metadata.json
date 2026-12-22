@@ -1,0 +1,17 @@
+{
+  "title": "BetGPT Public Football Prediction Evidence Dataset",
+  "upload_type": "dataset",
+  "description": "Evidence snapshot (historical); source: https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority. Historical archives are not current data.",
+  "creators": [
+    {
+      "name": "BetGPT",
+      "affiliation": "betgpt.live"
+    }
+  ],
+  "keywords": [
+    "football",
+    "sports predictions",
+    "probability",
+    "prediction audit"
+  ]
+}
