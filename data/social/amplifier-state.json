@@ -3,7 +3,7 @@
   "sites": {
     "betgpt": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:10.612Z",
+      "lastCheckedAt": "2026-12-22T02:23:42.993Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "f60130248d48db11bc": {
@@ -135,13 +135,13 @@
     },
     "gamicnews": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:10.981Z",
+      "lastCheckedAt": "2026-12-22T02:23:43.551Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "bizarre": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:11.801Z",
+      "lastCheckedAt": "2026-12-22T02:23:44.637Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "113acfc5949a8ca9ca": {
@@ -158,7 +158,7 @@
     },
     "freehotels": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:12.252Z",
+      "lastCheckedAt": "2026-12-22T02:23:45.306Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "8d1925756df5539dba": {
@@ -195,25 +195,25 @@
     },
     "avocatbelgique": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:13.056Z",
-      "sourceStatus": "BLOCKED_SOURCE",
+      "lastCheckedAt": "2026-12-22T02:23:46.237Z",
       "seen": {
         "b24e80016714b0bbd2": {
           "url": "https://avocat-belgique.com/actualites/frais-colis-hors-ue-novembre-2026/",
           "date": "2026-11-02T15:43:38.154Z",
           "seenAt": "2026-11-02T22:30:17.883Z"
         }
-      }
+      },
+      "sourceStatus": "VERIFIED"
     },
     "cibao": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:11.264Z",
+      "lastCheckedAt": "2026-12-22T02:23:44.082Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "andaluztarija": {
       "bootstrapped": true,
-      "lastCheckedAt": "2026-12-21T13:01:12.581Z",
+      "lastCheckedAt": "2026-12-22T02:23:45.832Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "c022035f3d7190f6f1": {

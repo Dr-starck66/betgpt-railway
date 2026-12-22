@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "23 7 * * 1"
   workflow_dispatch:
+    inputs:
+      publish_zenodo:
+        description: "Publish to Zenodo only after explicit user authorization"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -49,7 +55,7 @@ jobs:
 
   zenodo:
     needs: authority-pack
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.ZENODO_AUTOPUBLISH == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_zenodo == true && vars.ZENODO_AUTOPUBLISH == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -68,4 +74,5 @@ jobs:
       - name: Publish evidence snapshot to Zenodo
         env:
           ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          ASTRA_ZENODO_APPROVED: "true"
         run: node scripts/astra-authority-citation-engine.mjs --zenodo

@@ -3,7 +3,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 const SITE = "https://betgpt.live";
-const OUT = path.resolve(process.env.ASTRA_AUTHORITY_OUT || "data/authority");
+const OUTPUT_ROOT = path.resolve(process.env.ASTRA_AUTHORITY_OUT || "data/authority");
+let OUT = OUTPUT_ROOT;
+const PUBLISH_REQUESTED = process.argv.includes("--zenodo");
+if (PUBLISH_REQUESTED && process.env.ASTRA_ZENODO_APPROVED !== "true") throw new Error("Zenodo requires explicit publication approval");
 const RUN_AT = new Date().toISOString();
 const ZENODO_TOKEN = String(process.env.ZENODO_TOKEN || "").trim();
 
@@ -261,8 +264,6 @@ async function zenodoPublish(files, citation) {
   return { status: "PUBLISHED", ...citation.zenodo };
 }
 
-await fs.mkdir(OUT, { recursive: true });
-
 const ARCHIVE_COMMIT = "7dd0f711aa64a6dce4e8307dbf6409ca00c8187a";
 const ARCHIVE = "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/" + ARCHIVE_COMMIT + "/data/authority";
 let source = { mode: "live", base: SITE };
@@ -275,20 +276,44 @@ async function loadEvidence() {
   } catch (error) {
     console.warn("ASTRA_AUTHORITY_LIVE_UNAVAILABLE", String(error));
     if (process.argv.includes("--zenodo")) throw new Error("Historical fallback cannot auto-publish to Zenodo");
-    const pair = await Promise.all([fetchText(ARCHIVE + "/evidence.json"), fetchText(ARCHIVE + "/evidence.csv")]);
     const expected = ["03afe8af03edcd224d709d1c66cc5f35746f8b59", "5d2619e42ca63a7ba372e64371a9a9dd0739d54d"];
-    for (let i = 0; i < pair.length; i++) {
-      const bytes = Buffer.from(pair[i], "utf8");
-      const actual = crypto.createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
-      if (actual !== expected[i]) throw new Error("Historical archive Git blob mismatch: " + i);
+    const expectedSha256 = ["55debf6096bb6f97796a3eafd9af78681dcb1726b062c62a64eebee81bd14132", "c6029054ad674975c395f5a9b7f734263c4f1d436ac5bbe68711f80578096087"];
+    function verify(pair) {
+      for (let i = 0; i < pair.length; i++) {
+        const bytes = Buffer.from(pair[i], "utf8");
+        const actual = crypto.createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+        if (actual !== expected[i] || sha256(bytes) !== expectedSha256[i]) throw new Error("Historical archive integrity mismatch: " + i);
+      }
+      const d = JSON.parse(pair[0]);
+      if (d.count !== 992 || d.items?.length !== 80 || pair[1].trimEnd().split("\n").length !== 993) throw new Error("Historical archive structure mismatch");
+      return pair;
     }
-    const d = JSON.parse(pair[0]);
-    if (d.count !== 992 || d.items?.length !== 80 || pair[1].trimEnd().split("\n").length !== 993) throw new Error("Historical archive structure mismatch");
-    source = { mode: "historical", base: ARCHIVE, commit: ARCHIVE_COMMIT, snapshotAt: "2026-10-28T07:34:56.423Z", liveVerified: false };
+    const names = ["evidence.json", "evidence.csv"];
+    const historyDirectory = path.join(OUTPUT_ROOT, "historical", "2026-10-28");
+    let pair;
+    let retrievedVia;
+    try {
+      pair = verify(await Promise.all(names.map(name => fetchText(ARCHIVE + "/" + name))));
+      retrievedVia = "pinned-github";
+    } catch (archiveError) {
+      console.warn("ASTRA_AUTHORITY_REMOTE_ARCHIVE_UNAVAILABLE", String(archiveError));
+      let found = false;
+      for (const dir of [historyDirectory, OUTPUT_ROOT]) {
+        try {
+          pair = verify(await Promise.all(names.map(name => fs.readFile(path.join(dir,name), "utf8"))));
+          retrievedVia = "verified-local-archive";
+          found = true; break;
+        } catch (localError) { console.warn("ASTRA_AUTHORITY_LOCAL_ARCHIVE_REJECTED", String(localError)); }
+      }
+      if (!found) throw new Error("No authentic historical archive available");
+    }
+    source = { mode: "historical", base: ARCHIVE, commit: ARCHIVE_COMMIT, snapshotAt: "2026-10-28T07:34:56.423Z", liveVerified: false, retrievedVia };
+    OUT = historyDirectory;
     return pair;
   }
 }
 const [[jsonRaw, csvRaw], radar] = await Promise.all([loadEvidence(), gdeltRadar()]);
+await fs.mkdir(OUT, { recursive: true });
 
 const evidence = JSON.parse(jsonRaw);
 const count = Number(evidence.count ?? (Array.isArray(evidence.items) ? evidence.items.length : 0));
