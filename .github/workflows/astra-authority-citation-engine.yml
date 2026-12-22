@@ -49,7 +49,7 @@ jobs:
 
   zenodo:
     needs: authority-pack
-    if: ${{ github.ref == 'refs/heads/main' && vars.ZENODO_AUTOPUBLISH == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.ZENODO_AUTOPUBLISH == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
