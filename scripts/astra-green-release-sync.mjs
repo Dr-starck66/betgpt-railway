@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { mkdirSync, writeFileSync } from "node:fs";
+
 const SOURCE_REPO = process.env.ASTRA_SOURCE_REPO || "Dr-starck66/betgpt-railway";
 const WRAPPER_REPO = process.env.ASTRA_WRAPPER_REPO || "Dr-starck66/zip-github";
 const WRAPPER_BRANCH = process.env.ASTRA_WRAPPER_BRANCH || "main";
@@ -46,7 +48,7 @@ async function requireAncestor(base, head) {
 
 const rawBase =
   `https://raw.githubusercontent.com/${WRAPPER_REPO}/${WRAPPER_BRANCH}/${WRAPPER_ROOT}`;
-const [green, manifest, publicRevision, canonicalRevision, publicHealth] = await Promise.all([
+const results = await Promise.allSettled([
   getJson(`${rawBase}/.astra-green-release.json`, "green marker"),
   getJson(`${rawBase}/source-manifest.json`, "source manifest"),
   getJson(`${PUBLIC_ORIGIN}/api/astra-revision`, "public revision"),
@@ -54,7 +56,8 @@ const [green, manifest, publicRevision, canonicalRevision, publicHealth] = await
   getJson(`${PUBLIC_ORIGIN}/api/health`, "public health"),
 ]);
 
-const failures = [];
+const failures = results.flatMap(r => r.status === "rejected" ? [String(r.reason?.message || r.reason)] : []);
+const [green, manifest, publicRevision, canonicalRevision, publicHealth] = results.map(r => r.status === "fulfilled" ? r.value : null);
 const greenSha = String(green?.sourceSha || "");
 const manifestSha = String(manifest?.sourceSha || "");
 const publicSha = String(publicRevision?.sourceSha || "");
@@ -103,5 +106,7 @@ const evidence = {
   failures,
 };
 
+mkdirSync("artifacts/astra-release-gate", { recursive: true });
+writeFileSync("artifacts/astra-release-gate/green-public-sync.json", JSON.stringify(evidence, null, 2) + "\n");
 console.log("ASTRA_GREEN_PUBLIC_SYNC", JSON.stringify(evidence));
-if (failures.length) process.exit(1);
+if (failures.length) process.exit(failures.some(f => /HTTP (402|404)\b/.test(f)) ? 2 : 1);
