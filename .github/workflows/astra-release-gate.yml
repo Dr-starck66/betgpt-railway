@@ -72,6 +72,12 @@ jobs:
             if node scripts/astra-green-release-sync.mjs; then
               echo "ASTRA_GREEN_CONVERGENCE_PASS attempt=$i"
               exit 0
+            else
+              rc=$?
+              if [ "$rc" -eq 2 ]; then
+                echo "ASTRA_GREEN_TERMINAL_HTTP attempt=$i"
+                exit 2
+              fi
             fi
             echo "ASTRA_GREEN_CONVERGENCE_WAIT attempt=$i"
             sleep 10
@@ -98,5 +104,5 @@ jobs:
         with:
           name: astra-release-gate-postflight
           path: artifacts/astra-release-gate/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
