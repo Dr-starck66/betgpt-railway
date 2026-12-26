@@ -389,14 +389,17 @@ export function moneySitemapPaths(matches?: { league?: string; kickoff?: string;
   ];
 }
 
+// Reuse the ICU formatter: constructing one per historical fixture can exhaust low-memory hosts.
+const PARIS_DAY_FORMATTER = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
+
 export function parisDay(iso: string): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return "";
-  return new Date(t).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  return PARIS_DAY_FORMATTER.format(new Date(t));
 }
 
 export function parisOffsetDay(offset: number, now = Date.now()): string {
-  const today = new Date(now).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  const today = PARIS_DAY_FORMATTER.format(new Date(now));
   const [y, m, d] = today.split("-").map(Number);
   const utc = Date.UTC(y!, m! - 1, d! + offset);
   return new Date(utc).toISOString().slice(0, 10);

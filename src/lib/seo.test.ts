@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { robotsTxt } from "./robots.ts";
 import { sitemapDate } from "./sitemap-metadata.ts";
-import { jsonLd, matchTitle, articleDates, matchHead, matchPath, matchRouteId } from "./seo.ts";
+import { jsonLd, matchTitle, articleDates, persistedMatchDates, matchHead, matchPath, matchRouteId } from "./seo.ts";
 import type { MatchInput, PredictionRecord, TeamProfile } from "../engine/types.ts";
 
 function team(name: string, id: string): TeamProfile {
@@ -271,5 +271,18 @@ describe("match JSON-LD", () => {
     assert.equal(again.modified, live.modified);
     assert.equal(articleDates(match).published, undefined);
     assert.equal(articleDates(match, { timestamp: "2099-01-01T00:00:00Z" } as PredictionRecord).published, undefined);
+  });
+});
+
+describe("persisted match publication dates", () => {
+  it("omits a newly calculated historical prediction instead of claiming publication on access", () => {
+    const match = { status: "finished", kickoff: "2026-09-18T18:30:00Z" } as MatchInput;
+    const date = persistedMatchDates(match, [{timestamp:"2026-12-26T00:00:00Z"}]);
+    assert.deepEqual(articleDates(match, {timestamp:"2026-12-26T00:00:00Z"} as PredictionRecord, date), {published:undefined,modified:undefined});
+  });
+  it("preserves actual frozen pre-match version timestamps in chronological order", () => {
+    const match = { status: "finished", kickoff: "2026-09-18T18:30:00Z" } as MatchInput;
+    const date = persistedMatchDates(match, [{timestamp:"2026-09-14T16:42:35.266Z"},{timestamp:"2026-09-13T10:00:00Z"},{timestamp:"2026-12-26T00:00:00Z"}]);
+    assert.deepEqual(articleDates(match, undefined, date), {published:"2026-09-13T10:00:00.000Z",modified:"2026-09-14T16:42:35.266Z"});
   });
 });

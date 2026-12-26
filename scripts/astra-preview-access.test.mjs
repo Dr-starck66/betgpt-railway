@@ -1,0 +1,12 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { previewDecision } from "../server/utils/astra-preview-access.ts";
+const key="fixture-only-4ke2m3fq9sgn07wmp18t2amz";
+test('production default unchanged',()=>assert.equal(previewDecision(undefined,undefined,undefined,'GET','/'),'disabled'));
+test('flag strict',()=>assert.equal(previewDecision('true',undefined,undefined,'GET','/'),'disabled'));
+test('health public GET/HEAD only',()=>{ for(const method of ['GET','HEAD']) assert.equal(previewDecision('1',undefined,undefined,method,'/health'),'public-health'); assert.equal(previewDecision('1',key,undefined,'POST','/health'),'unauthorized'); });
+test('health siblings and trailing slash protected',()=>{for(const path of ['/api/health','/health/','/health/private']) assert.equal(previewDecision('1',key,undefined,'GET',path),'unauthorized');});
+test('missing or short secret fails closed',()=>{for(const s of [undefined,'','short']) assert.equal(previewDecision('1',s,key,'GET','/'),'unconfigured');});
+test('wrong or unavailable request key denies',()=>{for(const supplied of ['wrong',undefined,'',key+'x',key.toUpperCase()]) assert.equal(previewDecision('1',key,supplied,'GET','/'),'unauthorized');});
+test('exact secret grants only preview access',()=>assert.equal(previewDecision('1',key,key,'GET','/'),'authorized'));
+test('oversize key refuses',()=>assert.equal(previewDecision('1',key,'x'.repeat(1025),'GET','/'),'unauthorized'));

@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { TEAMS } from "./data";
+import { hasFreshOfficialFixture, scoreRefreshTruth } from "./live-freshness";
 import { applyAffiliateUrls, isUsOnlyBook, FR_BOOK_RE } from "./affiliates";
 import { fetchBookPages, lookupBookPages } from "./book-pages";
 import { fetchUnibetBooks, oddsKey, EMPTY_TOTALS, sameFixture, lookupUniBook, type UnibetFixture } from "./eu-odds";
@@ -866,6 +867,8 @@ async function loadSnapshot() {
 			}
 		}
 	}
+	// This proof is evaluated before any disk carry-forward or bookmaker fixture merge.
+	if (!hasFreshOfficialFixture(matches, Date.now())) throw new Error("ASTRA_LIVE_OFFICIAL_FIXTURES_EMPTY_OR_STALE");
 	const uniBooks = unibet.books;
 	const diskKeep = readDiskSnap();
 	for (const f of unibet.fixtures) {
@@ -1078,6 +1081,7 @@ async function refreshScores() {
 	const dates = eachYmd(up.from, up.to);
 	const boards = await Promise.all(LEAGUES.map((l) => fetchBoard(l.slug, dates)));
 	const byId = new Map(matches.map((m) => [m.id, m]));
+	let matchedEvents = 0;
 	for (let i = 0; i < LEAGUES.length; i++) {
 		const events = boards[i]?.events ?? [];
 		for (const e of events) {
@@ -1088,6 +1092,7 @@ async function refreshScores() {
 			let cur = byId.get(`espn-${e.id}`);
 			if (!cur) cur = findSame(matches, homeC?.team?.displayName ?? "", awayC?.team?.displayName ?? "", e.date ?? comp.date);
 			if (!cur) continue;
+			matchedEvents++;
 			const st = statusOf(comp.status?.type?.name ?? e.status?.type?.name, comp.status?.type?.state ?? e.status?.type?.state, comp.status?.type?.completed);
 			const scoreHome = Number(homeC?.score);
 			const scoreAway = Number(awayC?.score);
@@ -1117,17 +1122,12 @@ async function refreshScores() {
 			}
 		}
 	}
-	const fetchedAt = Date.now();
+	const truth = scoreRefreshTruth(SNAPSHOT, matchedEvents, Date.now());
 	return {
 		...SNAPSHOT,
 		matches,
-		fetchedAt,
-		meta: {
-			...SNAPSHOT.meta,
-			asOf: new Date(fetchedAt).toISOString(),
-			stale: false,
-			nMatches: SNAPSHOT.matches.length
-		}
+		...truth,
+		meta: { ...truth.meta, nMatches: SNAPSHOT.matches.length }
 	};
 }
 function refreshInFlight() {

@@ -4,7 +4,7 @@ import { MatchHunter } from "@/components/match-hunter";
 import { MatchLineups } from "@/components/match-lineups";
 import { MatchMissing } from "@/components/match-missing";
 import { getMatchDesk } from "@/lib/desk.functions";
-import { matchHead, datesFromVersions, matchRouteId } from "@/lib/seo";
+import { matchHead, persistedMatchDates, matchRouteId } from "@/lib/seo";
 import { scoreFreshness, strictStatus } from "@/lib/serp/status";
 import { track } from "@/lib/analytics";
 import { useEffect } from "react";
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/match/$matchId")({
         ],
       };
     }
-    const dates = datesFromVersions(loaderData.versions, loaderData.prediction.timestamp);
+    const dates = persistedMatchDates(loaderData.match, loaderData.versions);
     const state = strictStatus(loaderData.match);
     const stale = (state === "LIVE" || state === "HALFTIME") && scoreFreshness(loaderData.liveAsOf).stale;
     return matchHead(loaderData.match, loaderData.prediction, {

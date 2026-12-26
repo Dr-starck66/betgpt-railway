@@ -10,10 +10,9 @@ import { skipEuropeFrenchProno } from "@/engine/french-clubs";
 import { settlePick } from "@/lib/news";
 import { explainMatch } from "@/lib/desk.functions";
 import { AGENT_LABEL, MODEL_LABEL } from "@/lib/labels";
-import { jsonLd, competitionPath, resultatRecap, datesFromVersions, matchPath, SITE_URL } from "@/lib/seo";
+import { competitionPath, resultatRecap, matchPath, SITE_URL } from "@/lib/seo";
 import { formatParis, matchClock } from "@/lib/match-clock";
 import { recentLineLabel } from "@/engine/team-form";
-import { ld } from "@/lib/ld";
 import { compileArticle } from "@/engine/article";
 import { MatchAdvanced, MatchArticleBody, MatchFaq, MatchVerdict } from "@/components/match-article";
 import { BroadcastLinks } from "@/components/broadcaster-text";
@@ -96,7 +95,6 @@ export function MatchDetail({
 
   return (
     <article className="space-y-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd(match, prediction, { ...datesFromVersions(versions, prediction.timestamp), video, scoreStale: stale })) }} />
       <header className="hero-panel overflow-hidden p-4 sm:p-8" data-match-center="premium-v3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="min-w-0 max-w-4xl break-words text-xl font-bold tracking-tight text-paper sm:text-3xl">{article.h1}</h1>

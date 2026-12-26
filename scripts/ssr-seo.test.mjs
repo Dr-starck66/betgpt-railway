@@ -76,24 +76,26 @@ describe("raw HTML SSR SEO", () => {
     const b = await fetch(MATCH, { headers: { Accept: "text/html" } });
     const html2 = await b.text();
     assert.equal(a.status, 200);
-    assert.match(html, /<title>Pronostic Bayern Munich/);
-    assert.match(html, /analyse et score probable/);
-    assert.match(html, /<h1[^>]*>Pronostic Bayern Munich/);
+    // The same archived fixture ended 7–0 (Bundesliga and Bayern official reports, 18 Sep 2026).
+    assert.match(html, /<title>Bayern Munich 7-0 1\. FC Union Berlin : résultat/);
+    assert.match(html, /résultat, buts, statistiques et résumé/);
+    assert.match(html, /<h1[^>]*>Bayern Munich 7-0 1\. FC Union Berlin : résultat/);
     assert.match(html, /rel="canonical" href="https:\/\/betgpt\.live\/match\/bayern-munich-1-fc-union-berlin-2026-09-18"/);
     assert.match(html, /property="og:image" content="https:\/\/betgpt\.live\/og-betgpt-pronostics-cotes-football\.jpg"/);
     assert.match(html, /property="og:url" content="https:\/\/betgpt\.live\/match\/bayern-munich-1-fc-union-berlin-2026-09-18"/);
     assert.doesNotMatch(html, /grok\.me\/(?:og|v1)/);
     const vis = visibleText(html);
-    assert.match(vis, /favori assez net/);
+    assert.match(vis, /Score final/);
+    assert.match(vis, /Bayern Munich 7 – 0 Terminé/);
     assert.match(vis, /Pourquoi BetGPT/);
     assert.match(vis, /Questions fréquentes/);
     assert.doesNotMatch(vis, /\bPPDA\b/);
     assert.doesNotMatch(vis, /field tilt/i);
     const blocks = ldBlocks(html);
     const types = flattenTypes(blocks);
-    assert.ok(types.includes("SportsEvent"));
-    assert.ok(types.includes("NewsArticle") || types.includes("LiveBlogPosting"));
-    assert.ok(types.includes("FAQPage"));
+    assert.equal(types.filter((t) => t === "SportsEvent").length, 1);
+    assert.equal(types.filter((t) => t === "NewsArticle" || t === "LiveBlogPosting").length, 1);
+    assert.equal(types.filter((t) => t === "FAQPage").length, 1);
     assert.equal(types.filter((t) => t === "BreadcrumbList").length, 1);
     const article = blocks
       .flatMap((b) => b["@graph"] ?? [b])
@@ -104,8 +106,15 @@ describe("raw HTML SSR SEO", () => {
       .flatMap((b) => b["@graph"] ?? [b])
       .find((x) => x && (x["@type"] === "NewsArticle" || x["@type"] === "LiveBlogPosting"));
     assert.equal(article.dateModified, article2.dateModified);
-    const age = Date.now() - Date.parse(article.dateModified);
-    assert.ok(Number.isFinite(age) && age > 60_000, `dateModified looks live-generated: ${article.dateModified}`);
+    if (article.dateModified === undefined) {
+      // Unknown publication date must be absent, never invented from kickoff or request time.
+      assert.equal(article.datePublished, undefined);
+      assert.doesNotMatch(html, /property="article:(?:modified|published)_time"/);
+    } else {
+      const age = Date.now() - Date.parse(article.dateModified);
+      assert.ok(Number.isFinite(age) && age > 60_000, `dateModified looks live-generated: ${article.dateModified}`);
+      assert.ok(Date.parse(article.dateModified) < Date.parse("2026-09-18T18:30:00Z"));
+    }
   });
 
   it("/prono/{slug} 301s to /match/{slug}", async () => {
@@ -116,9 +125,13 @@ describe("raw HTML SSR SEO", () => {
 
   it("championship and chat are noindex in raw HTML", async () => {
     const champ = await get("/championship");
-    const chat = await get("/chat");
+    const redirect = await get("/chat");
+    assert.equal(redirect.status, 307);
+    assert.equal(redirect.location, "/chat?roast=false");
+    const chat = await get(redirect.location);
     assert.equal(champ.status, 200);
     assert.equal(chat.status, 200);
+    assert.equal(chat.location, null);
     assert.match(champ.body, /noindex/);
     assert.match(chat.body, /noindex/);
     assert.match(champ.body, /Championnat des modèles/);

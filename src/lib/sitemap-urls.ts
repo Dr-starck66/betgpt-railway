@@ -71,7 +71,7 @@ export async function loadSitemapUrls(): Promise<SitemapUrl[]> {
   );
   // Every durable archive match that can resolve to a public dossier belongs in the sitemap.
   // Restricting this to betting-ticket IDs left hundreds of valid historical pages undiscoverable.
-  const extra = loadArchiveHistory()
+  const extra = archiveHistory
     .filter((h) => !seen.has(h.id))
     .map((h) => ({
       id: h.id,

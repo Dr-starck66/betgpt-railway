@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { hasFreshOfficialFixture, scoreRefreshTruth } from "./live-freshness.ts";
+const now=Date.parse('2026-12-26T16:00:00Z');
+const snapshot={fetchedAt:now-864e5,meta:{asOf:'2026-12-25T16:00:00.000Z',stale:true}};
+test('no matching provider event cannot advance freshness',()=>{ const result=scoreRefreshTruth(snapshot,0,now); assert.equal(result.fetchedAt,snapshot.fetchedAt); assert.equal(result.meta.stale,true); assert.equal(result.meta.scoreObservedAt,null); });
+test('a score-only update keeps old full snapshot stale and records separate observation',()=>{ const result=scoreRefreshTruth(snapshot,1,now); assert.equal(result.fetchedAt,snapshot.fetchedAt); assert.equal(result.meta.asOf,snapshot.meta.asOf); assert.equal(result.meta.stale,true); assert.equal(result.meta.scoreObservedAt,new Date(now).toISOString()); });
+test('no fresh match forces stale even if old metadata was good',()=>{ assert.equal(scoreRefreshTruth({...snapshot,meta:{...snapshot.meta,stale:false}},0,now).meta.stale,true); });
+test('fresh genuine scoreboard event can qualify independently of cached odds',()=>{ assert.equal(hasFreshOfficialFixture([{id:'espn-123',kickoff:'2026-12-26T18:00:00Z'}],now),true); });
+test('reject empty, stale carried fixture, fake ID, invalid date, out of window',()=>{ for(const matches of [[],[{id:'espn-123',kickoff:'2026-09-25'}],[{id:'unibet-123',kickoff:'2026-12-26'}],[{id:'espn-12',kickoff:'invalid'}],[{id:'espn-23',kickoff:'2027-03-26'}]]) assert.equal(hasFreshOfficialFixture(matches,now),false); });

@@ -8,6 +8,7 @@ import {
   bankableScore,
   fixtureKeywords,
   moneySitemapPaths,
+  parisDay,
   parisOffsetDay,
   primaryCollisions,
   pronoLeagueBySlug,
@@ -102,4 +103,12 @@ describe("money map", () => {
     assert.equal(hit.find((row) => row.keyword === "pronostic psg marseille")?.targetURL, "/match/psg-om-2026-09-27");
     assert.equal(hit.find((row) => row.keyword === "pronostic liverpool arsenal")?.targetURL, null);
   });
+});
+
+
+it("cached Paris date formatter exactly preserves historical and DST dates", () => {
+  const dates = ["2026-03-29T00:59:59Z", "2026-03-29T01:00:00Z", "2026-10-25T00:59:59Z", "2026-10-25T01:00:00Z", "2026-12-25T23:59:59Z", "2000-02-29T22:59:59Z"];
+  for (const iso of dates) assert.equal(parisDay(iso), new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }));
+  assert.equal(parisDay("invalid"), "");
+  for (let i=0;i<1000;i++) { const d = new Date(Date.UTC(2020,0,1)+i*86400000+23*3600000); assert.equal(parisDay(d.toISOString()), d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })); }
 });

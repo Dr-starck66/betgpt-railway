@@ -59,7 +59,7 @@ export function matchRouteId(match: MatchRouteSource): string | null {
 
   const home = slugify(routeTeamName(match.home));
   const away = slugify(routeTeamName(match.away));
-  const day = /^(\\d{4}-\\d{2}-\\d{2})/.exec(String(match.kickoff ?? ""))?.[1] ?? "";
+  const day = /^(\d{4}-\d{2}-\d{2})/.exec(String(match.kickoff ?? ""))?.[1] ?? "";
   const derived = [home, away, day].filter(Boolean).join("-");
   return derived || null;
 }
@@ -239,10 +239,11 @@ export function siteJsonLd(): object {
 export function articleDates(
   _match: MatchInput,
   prediction?: PredictionRecord,
-  extra?: { publishedAt?: string; modifiedAt?: string },
+  extra?: { publishedAt?: string; modifiedAt?: string; persistedDatesOnly?: boolean },
 ): { published?: string; modified?: string } {
-  const published = knownStamp(extra?.publishedAt) ?? knownStamp(prediction?.timestamp);
-  const candidate = knownStamp(extra?.modifiedAt) ?? knownStamp(prediction?.timestamp) ?? published;
+  const fallback = extra?.persistedDatesOnly ? undefined : knownStamp(prediction?.timestamp);
+  const published = knownStamp(extra?.publishedAt) ?? fallback;
+  const candidate = knownStamp(extra?.modifiedAt) ?? fallback ?? published;
   const modified = published && candidate && candidate < published ? published : candidate;
   return { published, modified };
 }
@@ -256,10 +257,24 @@ export function datesFromVersions(
   return { publishedAt: first || fallback, modifiedAt: last || first || fallback };
 }
 
+/** Finished historical dossiers must not expose an on-request prediction as a publication date. */
+export function persistedMatchDates(
+  match: Pick<MatchInput, "status" | "kickoff">,
+  versions?: { timestamp?: string }[] | null,
+): { publishedAt?: string; modifiedAt?: string; persistedDatesOnly: true } {
+  const cutoff = Date.parse(match.kickoff);
+  const timestamps = (versions ?? [])
+    .map((v) => knownStamp(v.timestamp))
+    .filter((stamp): stamp is string => Boolean(stamp))
+    .filter((stamp) => match.status !== "finished" || (Number.isFinite(cutoff) && Date.parse(stamp) < cutoff))
+    .sort();
+  return { publishedAt: timestamps[0], modifiedAt: timestamps.at(-1), persistedDatesOnly: true };
+}
+
 export function jsonLd(
   match: MatchInput,
   prediction?: PredictionRecord,
-  extra?: { publishedAt?: string; modifiedAt?: string; video?: CuratedVideo | null; scoreStale?: boolean },
+  extra?: { publishedAt?: string; modifiedAt?: string; video?: CuratedVideo | null; scoreStale?: boolean; persistedDatesOnly?: boolean },
 ): object {
   const score = scoreLine(match);
   const url = `${SITE_URL}${matchPath(match)}`;
@@ -405,7 +420,7 @@ export function jsonLd(
 export function matchHead(
   match: MatchInput,
   prediction?: PredictionRecord,
-  extra?: { publishedAt?: string; modifiedAt?: string; scoreStale?: boolean; video?: CuratedVideo | null },
+  extra?: { publishedAt?: string; modifiedAt?: string; scoreStale?: boolean; video?: CuratedVideo | null; persistedDatesOnly?: boolean },
 ) {
   const title = serpTitle(match, { stale: extra?.scoreStale });
   const description = serpDescription(match, { stale: extra?.scoreStale }).slice(0, 168);
@@ -456,6 +471,7 @@ export function matchHead(
           jsonLd(match, prediction, {
             publishedAt: published,
             modifiedAt: modified,
+            persistedDatesOnly: extra?.persistedDatesOnly,
             scoreStale: extra?.scoreStale,
             video: extra?.video,
           }),

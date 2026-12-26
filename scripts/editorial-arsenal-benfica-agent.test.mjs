@@ -12,7 +12,7 @@ function audit(candidate) {
   if (candidate.paragraphs.length < 7) reasons.push("under_7_sections");
   if (new Set(candidate.paragraphs.map((p) => p.h2.toLocaleLowerCase("fr"))).size !== candidate.paragraphs.length) reasons.push("duplicate_h2");
   const sourceIds = new Set(candidate.sources.map((s) => s.id));
-  if (candidate.paragraphs.some((p) => !p.sourceIds?.length || p.sourceIds.some((id) => !sourceIds.has(id)) || p.subsections?.some((s) => !s.sourceIds?.length || s.sourceIds.some((id) => !sourceIds.has(id)))) reasons.push("unattributed_sections");
+  if (candidate.paragraphs.some((p) => !p.sourceIds?.length || p.sourceIds.some((id) => !sourceIds.has(id)) || p.subsections?.some((s) => !s.sourceIds?.length || s.sourceIds.some((id) => !sourceIds.has(id))))) reasons.push("unattributed_sections");
   if (new Set(candidate.sources.map((s) => new URL(s.url).hostname)).size < 4 || !candidate.sources.some((s) => s.status === "OFFICIAL")) reasons.push("insufficient_sources");
   const inline = candidate.paragraphs.flatMap((p, index) => p.inlineImage ? [{...p.inlineImage, index}] : []);
   if (inline.length < 2 || new Set(inline.map((x) => x.index)).size < 2) reasons.push("missing_inline_images");
