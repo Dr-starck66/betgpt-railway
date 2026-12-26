@@ -1,0 +1,31 @@
+{
+  "schema": "astra-authority-citation/v1",
+  "name": "BetGPT",
+  "canonicalUrl": "https://betgpt.live",
+  "description": "Plateforme française d’analyse football et de pronostics sportifs assistés par modèle.",
+  "generatedAt": "2026-12-22T02:53:08.242Z",
+  "preferredCitation": "BetGPT (betgpt.live), public football prediction register.",
+  "proof": {
+    "methodology": "https://betgpt.live/methodology",
+    "dataSources": "https://betgpt.live/data-sources",
+    "ledger": "https://betgpt.live/ledger",
+    "predictionHistory": "https://betgpt.live/prediction-history",
+    "precisionReport": "https://betgpt.live/rapports/precision",
+    "evidenceJson": "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority/evidence.json",
+    "evidenceCsv": "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority/evidence.csv"
+  },
+  "hashes": {
+    "json": "55debf6096bb6f97796a3eafd9af78681dcb1726b062c62a64eebee81bd14132",
+    "csv": "c6029054ad674975c395f5a9b7f734263c4f1d436ac5bbe68711f80578096087"
+  },
+  "source": {
+    "mode": "historical",
+    "base": "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority",
+    "commit": "7dd0f711aa64a6dce4e8307dbf6409ca00c8187a",
+    "snapshotAt": "2026-10-28T07:34:56.423Z",
+    "liveVerified": false,
+    "retrievedVia": "pinned-github"
+  },
+  "rows": 992,
+  "caveat": "Performance figures must be quoted with sample size, market definition and methodology. Historical simulations are not realized profits."
+}
