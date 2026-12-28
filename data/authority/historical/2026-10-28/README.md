@@ -1,6 +1,6 @@
 # BetGPT public prediction evidence pack
 
-Generated: 2026-12-22T02:53:08.242Z
+Generated: 2026-12-28T17:57:48.039Z
 
 Evidence source: {"mode":"historical","base":"https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/7dd0f711aa64a6dce4e8307dbf6409ca00c8187a/data/authority","commit":"7dd0f711aa64a6dce4e8307dbf6409ca00c8187a","snapshotAt":"2026-10-28T07:34:56.423Z","liveVerified":false,"retrievedVia":"pinned-github"}
 
