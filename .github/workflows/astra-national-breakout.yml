@@ -23,7 +23,10 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/national-breakout
           code="$(curl -sS --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30             -o artifacts/national-breakout/scorecard.json             -w "%{http_code}"             -H 'accept: application/json'             -H 'cache-control: no-cache'             -H 'user-agent: ASTRA-NATIONAL-BREAKOUT/1.0'             https://betgpt.live/api/national-breakout)"
-          test "$code" = "200"
+          if [ "$code" != "200" ]; then
+            echo "::error::ASTRA_NATIONAL_BREAKOUT_HTTP_$code; scorecard validation blocked"
+            exit 1
+          fi
           python3 - <<'PY'
           import json
           p="artifacts/national-breakout/scorecard.json"

@@ -24,7 +24,12 @@ async function getJson(url, label) {
     signal: AbortSignal.timeout(20000),
   });
   const text = await response.text();
-  if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`${label}: HTTP ${response.status}`);
+    error.httpStatus = response.status;
+    error.probeLabel = label;
+    throw error;
+  }
   try {
     return JSON.parse(text);
   } catch {
@@ -46,13 +51,40 @@ async function requireAncestor(base, head) {
 
 const rawBase =
   `https://raw.githubusercontent.com/${WRAPPER_REPO}/${WRAPPER_BRANCH}/${WRAPPER_ROOT}`;
-const [green, manifest, publicRevision, canonicalRevision, publicHealth] = await Promise.all([
+const probeResults = await Promise.allSettled([
   getJson(`${rawBase}/.astra-green-release.json`, "green marker"),
   getJson(`${rawBase}/source-manifest.json`, "source manifest"),
   getJson(`${PUBLIC_ORIGIN}/api/astra-revision`, "public revision"),
   getJson(`${CANONICAL_ORIGIN}/api/astra-revision`, "canonical revision"),
   getJson(`${PUBLIC_ORIGIN}/api/health`, "public health"),
 ]);
+
+// Preserve every probe's failure so a concurrent canonical 404 cannot hide a
+// confirmed public payment/deployment block. Exit 78 means non-retryable HOLD;
+// this remains a failing gate (never a successful release authorization).
+const probeFailures = probeResults.filter(result => result.status === "rejected");
+if (probeFailures.length) {
+  const blocked = probeFailures.some(({reason}) =>
+    reason?.httpStatus === 402 &&
+    ["public revision", "canonical revision", "public health"].includes(reason.probeLabel)
+  );
+  const evidence = {
+    schema: "astra-green-public-sync/v1",
+    checkedAt: new Date().toISOString(),
+    sourceRepo: SOURCE_REPO,
+    status: "FAIL",
+    reason: blocked ? "PRODUCTION_HTTP_402_NON_RETRYABLE" : "PROBE_FAILED",
+    failures: probeFailures.map(({reason}) => ({
+      label: reason?.probeLabel || null,
+      httpStatus: reason?.httpStatus || null,
+      message: reason instanceof Error ? reason.message : String(reason),
+    })),
+  };
+  console.error("ASTRA_GREEN_PUBLIC_SYNC", JSON.stringify(evidence));
+  process.exit(blocked ? 78 : 1);
+}
+const [green, manifest, publicRevision, canonicalRevision, publicHealth] =
+  probeResults.map(result => result.value);
 
 const failures = [];
 const greenSha = String(green?.sourceSha || "");

@@ -9,6 +9,7 @@ on:
       - "scripts/astra-release-gate.mjs"
       - "scripts/astra-deploy-sync-gate.mjs"
       - "scripts/astra-green-release-sync.mjs"
+      - "scripts/astra-green-release-sync.test.mjs"
       - "scripts/ts-alias-hooks.mjs"
       - "scripts/astra-safe-push.mjs"
       - "scripts/astra-public-proxy.mjs"
@@ -20,6 +21,8 @@ on:
   pull_request:
     paths:
       - "scripts/astra-release-gate.mjs"
+      - "scripts/astra-green-release-sync.mjs"
+      - "scripts/astra-green-release-sync.test.mjs"
       - "scripts/ts-alias-hooks.mjs"
       - "config/astra-release-gate.json"
       - ".github/workflows/astra-release-gate.yml"
@@ -45,6 +48,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Offline release-sync regression and retry bounds
+        run: node --test scripts/astra-green-release-sync.test.mjs
       - name: Validate gate manifest
         run: npm run release:validate
       - name: Full fail-closed preflight
@@ -72,6 +77,12 @@ jobs:
             if node scripts/astra-green-release-sync.mjs; then
               echo "ASTRA_GREEN_CONVERGENCE_PASS attempt=$i"
               exit 0
+            else
+              status=$?
+              if [ "$status" -eq 78 ]; then
+                echo "::error::ASTRA_GREEN_CONVERGENCE_HOLD non-retryable production HTTP 402 attempt=$i"
+                exit 78
+              fi
             fi
             echo "ASTRA_GREEN_CONVERGENCE_WAIT attempt=$i"
             sleep 10
