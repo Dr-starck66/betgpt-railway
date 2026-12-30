@@ -9,10 +9,25 @@ permissions:
   contents: read
 
 jobs:
-  chat:
+  offline:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+      - name: Independent read-only gate tests
+        run: python3 -m unittest discover -s scripts -p 'test_astra_chat_live_preflight.py'
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only entitlement and release precheck
+        env:
+          ASTRA_CHAT_ZERO_COST_CONFIRMED: ${{ vars.ASTRA_CHAT_ZERO_COST_CONFIRMED }}
+          ASTRA_CHAT_VERIFIED_RELEASE_SHA: ${{ vars.ASTRA_CHAT_VERIFIED_RELEASE_SHA }}
+        run: python3 scripts/astra_chat_live_preflight.py
+
       - name: Personality anti-fatigue gate
         shell: bash
         run: |
@@ -173,3 +188,25 @@ jobs:
               assert "http://" in link_line or "https://" in link_line, f"missing real betting URL: {text}"
           print("CHAT_GATE_PASS")
           PY
+
+  chat:
+    # Preserve the original required check identity. A skipped/blocked live
+    # dependency is not a successful check and cannot authorize a release.
+    if: always()
+    needs: [offline, live]
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Enforce both independent results
+        env:
+          OFFLINE: ${{ needs.offline.result }}
+          LIVE: ${{ needs.live.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'Offline: %s\nLive: %s\n' "$OFFLINE" "$LIVE" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$OFFLINE" != "success" ] || [ "$LIVE" != "success" ]; then
+            echo "ASTRA_CHAT_REQUIRED_GATE_FAIL_OR_HOLD"
+            exit 1
+          fi
+          echo "ASTRA_CHAT_REQUIRED_GATE_PASS"
