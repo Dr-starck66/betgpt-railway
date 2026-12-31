@@ -17,6 +17,9 @@ jobs:
       - name: Independent read-only gate tests
         run: python3 -m unittest discover -s scripts -p 'test_astra_chat_live_preflight.py'
   live:
+    concurrency:
+      group: astra-betgpt-live-${{ github.ref }}
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
