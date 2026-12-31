@@ -17,11 +17,11 @@ async function handleAuthRequest(request: Request): Promise<Response> {
     return Response.json({ error: "AUTH_CONFIGURATION_REQUIRED" }, { status: 503, headers: noStore });
   }
   // Server-only import; do not include auth configuration in the client bundle.
-  const { auth, authConfigured } = await import("@/lib/auth/server");
-  if (!authConfigured) {
+  const { withServerAuth, authConfigured } = await import("@/lib/auth/server");
+  if (!authConfigured || (typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers" && !present("DATABASE_URL"))) {
     return Response.json({ error: "AUTH_CONFIGURATION_REQUIRED" }, { status: 503, headers: noStore });
   }
-  const response = await auth.handler(request);
+  const response = await withServerAuth((instance) => instance.handler(request));
   // Preserve the framework's original response, including all Set-Cookie
   // headers. Better Auth never returns publicly cacheable session data.
   return response;

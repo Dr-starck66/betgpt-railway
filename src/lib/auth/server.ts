@@ -35,7 +35,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
-import { ensureDbReady, getPglite } from "../db";
+import { ensureDbReady, getPglite, runningOnCloudflareWorker } from "../db";
 import { emailAndPasswordEnabled } from "./email-password";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { GROK_PROVIDERS } from "./providers";
@@ -178,12 +178,13 @@ const grokOAuthPlugin = authConfigured
     })
   : null;
 
-export const auth = betterAuth({
+function createAuth(configuredDatabase: typeof database) {
+return betterAuth({
   baseURL,
   // Deployed apps inject BETTER_AUTH_SECRET. Preview: process-stable secret on
   // globalThis so HMR doesn't invalidate PGLite-backed sessions (see above).
   secret: env("BETTER_AUTH_SECRET") ?? previewAuthSecret(),
-  database,
+  database: configuredDatabase,
 
   // CSRF / origin check for credentialed auth POSTs (email sign-up/sign-in, …).
   // See `trustedOrigins` construction above — must cover live preview hosts AND
@@ -257,6 +258,23 @@ export const auth = betterAuth({
     tanstackStartCookies(),
   ],
 });
+}
+
+export const auth = createAuth(database);
+
+/** Worker sockets are only valid inside the current invocation. Keep the
+ * existing Node process pool, but create and close a request-owned auth pool
+ * for each Worker handler or server-side auth API call. */
+export async function withServerAuth<T>(action: (instance: typeof auth) => Promise<T>): Promise<T> {
+  if (!runningOnCloudflareWorker) return action(auth);
+  if (!databaseUrl) throw new Error("WORKER_DATABASE_URL_REQUIRED");
+  const pool = new Pool({ connectionString: databaseUrl, max: 4, connectionTimeoutMillis: 5000 });
+  try {
+    return await action(createAuth(pool));
+  } finally {
+    await pool.end();
+  }
+}
 
 export function readSessionToken(): string | null {
   return getCookie(SESSION_TOKEN_COOKIE) ?? null;
