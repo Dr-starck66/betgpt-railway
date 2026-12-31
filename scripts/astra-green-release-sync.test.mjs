@@ -18,7 +18,10 @@ const fixtures = [
  ["public_health_402_canonical_404", 78, {health:402, canonical:404}],
  ["public_revision_402", 78, {public:402}],
  ["canonical_402", 78, {canonical:402}],
- ["canonical_404_only", 1, {canonical:404}],
+ ["canonical_404_only", 78, {canonical:404}],
+ ["public_401", 78, {public:401}],
+ ["public_403", 78, {public:403}],
+ ["public_503", 75, {public:503}],
  ["public_429", 1, {public:429}],
  ["public_500", 1, {public:500}],
  ["marker_402_not_public", 1, {green:402}],
@@ -52,7 +55,7 @@ for (const [name, expected, p] of fixtures) test("green sync "+name, () => {
  assert.equal(child.status,expected,child.error?.message || child.stderr);
  const text=child.stdout+child.stderr;
  assert.match(text,expected===0?/"status":"PASS"/:/"status":"FAIL"/);
- if(expected===78) assert.match(text,/PRODUCTION_HTTP_402_NON_RETRYABLE/);
+ if(expected===78) assert.match(text,/PRODUCTION_HTTP_402_NON_RETRYABLE|PRODUCTION_ENDPOINT_UNAVAILABLE_HOLD/);
  if(name==="public_health_402_canonical_404") assert.match(text,/"httpStatus":404/);
 });
 function getShell(src, start, end) {
@@ -67,12 +70,13 @@ const releaseShell=getShell(sources.workflow,"name: Verify GREEN release ↔ man
 const loopCases=[
  ["permanent_402",78,78,1,false],
  ["pass",0,0,1,false],
- ["persistent_failure_18",1,1,18,false],
- ["transient_then_success",1,0,2,true],
+ ["persistent_failure_no_retry",1,1,1,false],
+ ["transient_limit_3",75,1,3,false],
+ ["transient_then_success",75,0,2,true],
 ];
 for (const [name, code, expected, calls, transient] of loopCases) test("release workflow "+name,()=>{
  const pre="calls=0\nnode(){ calls=$((calls+1)); echo \"TEST_NODE_CALL_$calls\"; "+
-  (transient?'if [ "$calls" -eq 1 ]; then return 1; else return 0; fi':"return "+code)+"; }\nsleep(){ :; }\n";
+  (transient?'if [ "$calls" -eq 1 ]; then return 75; else return 0; fi':"return "+code)+"; }\nsleep(){ :; }\n";
  const child=spawnSync("bash",["-c",pre+releaseShell],{encoding:"utf8",timeout:10000});
  assert.equal(child.status,expected,child.stderr);
  assert.equal((child.stdout.match(/TEST_NODE_CALL_/g)||[]).length,calls);
