@@ -68,12 +68,20 @@ if (probeFailures.length) {
     reason?.httpStatus === 402 &&
     ["public revision", "canonical revision", "public health"].includes(reason.probeLabel)
   );
+  const unavailable = probeFailures.some(({reason}) =>
+    [401,403,404].includes(reason?.httpStatus) &&
+    ["public revision", "canonical revision", "public health"].includes(reason.probeLabel)
+  );
+  const transient = probeFailures.every(({reason}) =>
+    [502,503,504].includes(reason?.httpStatus) ||
+    reason instanceof TypeError || ["TimeoutError","AbortError"].includes(reason?.name)
+  );
   const evidence = {
     schema: "astra-green-public-sync/v1",
     checkedAt: new Date().toISOString(),
     sourceRepo: SOURCE_REPO,
     status: "FAIL",
-    reason: blocked ? "PRODUCTION_HTTP_402_NON_RETRYABLE" : "PROBE_FAILED",
+    reason: blocked ? "PRODUCTION_HTTP_402_NON_RETRYABLE" : unavailable ? "PRODUCTION_ENDPOINT_UNAVAILABLE_HOLD" : transient ? "TRANSIENT_PROBE_FAILED" : "PROBE_FAILED",
     failures: probeFailures.map(({reason}) => ({
       label: reason?.probeLabel || null,
       httpStatus: reason?.httpStatus || null,
@@ -81,7 +89,7 @@ if (probeFailures.length) {
     })),
   };
   console.error("ASTRA_GREEN_PUBLIC_SYNC", JSON.stringify(evidence));
-  process.exit(blocked ? 78 : 1);
+  process.exit(blocked || unavailable ? 78 : transient ? 75 : 1);
 }
 const [green, manifest, publicRevision, canonicalRevision, publicHealth] =
   probeResults.map(result => result.value);
