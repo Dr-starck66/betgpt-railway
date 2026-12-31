@@ -12,10 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BetgptLiveRouteImport } from './routes/betgpt-live'
 import { Route as ActuRouteImport } from './routes/actu'
 import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BetgptLiveRouteImport } from './routes/betgpt-live'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as BundesligaRouteImport } from './routes/bundesliga'
 import { Route as CalculateurMiseRouteImport } from './routes/calculateur-mise'
@@ -109,6 +109,7 @@ import { Route as ScoresEnDirectIndexRouteImport } from './routes/scores-en-dire
 import { Route as ScoresEnDirectLeagueRouteImport } from './routes/scores-en-direct.$league'
 import { Route as StatisticsIndexRouteImport } from './routes/statistics.index'
 import { Route as StatisticsMostCommonScoresRouteImport } from './routes/statistics.most-common-scores'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as StatisticsLeagueMostCommonScoresRouteImport } from './routes/statistics.$league.most-common-scores'
 import { Route as StatisticsLeaguesHighest00RouteImport } from './routes/statistics.leagues.highest-0-0'
 import { Route as StatisticsLeaguesLowest00RouteImport } from './routes/statistics.leagues.lowest-0-0'
@@ -128,11 +129,6 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BetgptLiveRoute = BetgptLiveRouteImport.update({
-  id: '/betgpt-live',
-  path: '/betgpt-live',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ActuRoute = ActuRouteImport.update({
   id: '/actu',
   path: '/actu',
@@ -146,6 +142,11 @@ const ActualitesRoute = ActualitesRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetgptLiveRoute = BetgptLiveRouteImport.update({
+  id: '/betgpt-live',
+  path: '/betgpt-live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogRoute = BlogRouteImport.update({
@@ -618,6 +619,11 @@ const StatisticsMostCommonScoresRoute =
     path: '/most-common-scores',
     getParentRoute: () => StatisticsRoute,
   } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatisticsLeagueMostCommonScoresRoute =
   StatisticsLeagueMostCommonScoresRouteImport.update({
     id: '/$league/most-common-scores',
@@ -641,10 +647,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/about': typeof AboutRoute
-  '/betgpt-live': typeof BetgptLiveRoute
   '/actu': typeof ActuRouteWithChildren
   '/actualites': typeof ActualitesRouteWithChildren
   '/admin': typeof AdminRoute
+  '/betgpt-live': typeof BetgptLiveRoute
   '/blog': typeof BlogRouteWithChildren
   '/bundesliga': typeof BundesligaRoute
   '/calculateur-mise': typeof CalculateurMiseRoute
@@ -738,6 +744,7 @@ export interface FileRoutesByFullPath {
   '/score-hunter/': typeof ScoreHunterIndexRoute
   '/scores-en-direct/': typeof ScoresEnDirectIndexRoute
   '/statistics/': typeof StatisticsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/statistics/$league/most-common-scores': typeof StatisticsLeagueMostCommonScoresRoute
   '/statistics/leagues/highest-0-0': typeof StatisticsLeaguesHighest00Route
   '/statistics/leagues/lowest-0-0': typeof StatisticsLeaguesLowest00Route
@@ -746,8 +753,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/about': typeof AboutRoute
-  '/betgpt-live': typeof BetgptLiveRoute
   '/admin': typeof AdminRoute
+  '/betgpt-live': typeof BetgptLiveRoute
   '/bundesliga': typeof BundesligaRoute
   '/calculateur-mise': typeof CalculateurMiseRoute
   '/cgu': typeof CguRoute
@@ -830,6 +837,7 @@ export interface FileRoutesByTo {
   '/score-hunter': typeof ScoreHunterIndexRoute
   '/scores-en-direct': typeof ScoresEnDirectIndexRoute
   '/statistics': typeof StatisticsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/statistics/$league/most-common-scores': typeof StatisticsLeagueMostCommonScoresRoute
   '/statistics/leagues/highest-0-0': typeof StatisticsLeaguesHighest00Route
   '/statistics/leagues/lowest-0-0': typeof StatisticsLeaguesLowest00Route
@@ -839,10 +847,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/about': typeof AboutRoute
-  '/betgpt-live': typeof BetgptLiveRoute
   '/actu': typeof ActuRouteWithChildren
   '/actualites': typeof ActualitesRouteWithChildren
   '/admin': typeof AdminRoute
+  '/betgpt-live': typeof BetgptLiveRoute
   '/blog': typeof BlogRouteWithChildren
   '/bundesliga': typeof BundesligaRoute
   '/calculateur-mise': typeof CalculateurMiseRoute
@@ -936,6 +944,7 @@ export interface FileRoutesById {
   '/score-hunter/': typeof ScoreHunterIndexRoute
   '/scores-en-direct/': typeof ScoresEnDirectIndexRoute
   '/statistics/': typeof StatisticsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/statistics/$league/most-common-scores': typeof StatisticsLeagueMostCommonScoresRoute
   '/statistics/leagues/highest-0-0': typeof StatisticsLeaguesHighest00Route
   '/statistics/leagues/lowest-0-0': typeof StatisticsLeaguesLowest00Route
@@ -946,10 +955,10 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/about'
-    | '/betgpt-live'
     | '/actu'
     | '/actualites'
     | '/admin'
+    | '/betgpt-live'
     | '/blog'
     | '/bundesliga'
     | '/calculateur-mise'
@@ -1005,6 +1014,7 @@ export interface FileRouteTypes {
     | '/actualites/$slug'
     | '/admin/editorial'
     | '/admin/growth'
+    | '/admin/social'
     | '/auteurs/betgpt-editorial'
     | '/blog/$slug'
     | '/calendrier/$slug'
@@ -1042,6 +1052,7 @@ export interface FileRouteTypes {
     | '/score-hunter/'
     | '/scores-en-direct/'
     | '/statistics/'
+    | '/api/auth/$'
     | '/statistics/$league/most-common-scores'
     | '/statistics/leagues/highest-0-0'
     | '/statistics/leagues/lowest-0-0'
@@ -1050,8 +1061,8 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/about'
-    | '/betgpt-live'
     | '/admin'
+    | '/betgpt-live'
     | '/bundesliga'
     | '/calculateur-mise'
     | '/cgu'
@@ -1096,6 +1107,7 @@ export interface FileRouteTypes {
     | '/actualites/$slug'
     | '/admin/editorial'
     | '/admin/growth'
+    | '/admin/social'
     | '/auteurs/betgpt-editorial'
     | '/blog/$slug'
     | '/calendrier/$slug'
@@ -1133,6 +1145,7 @@ export interface FileRouteTypes {
     | '/score-hunter'
     | '/scores-en-direct'
     | '/statistics'
+    | '/api/auth/$'
     | '/statistics/$league/most-common-scores'
     | '/statistics/leagues/highest-0-0'
     | '/statistics/leagues/lowest-0-0'
@@ -1141,10 +1154,10 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/about'
-    | '/betgpt-live'
     | '/actu'
     | '/actualites'
     | '/admin'
+    | '/betgpt-live'
     | '/blog'
     | '/bundesliga'
     | '/calculateur-mise'
@@ -1200,6 +1213,7 @@ export interface FileRouteTypes {
     | '/actualites/$slug'
     | '/admin_/editorial'
     | '/admin_/growth'
+    | '/admin_/social'
     | '/auteurs_/betgpt-editorial'
     | '/blog/$slug'
     | '/calendrier/$slug'
@@ -1237,6 +1251,7 @@ export interface FileRouteTypes {
     | '/score-hunter/'
     | '/scores-en-direct/'
     | '/statistics/'
+    | '/api/auth/$'
     | '/statistics/$league/most-common-scores'
     | '/statistics/leagues/highest-0-0'
     | '/statistics/leagues/lowest-0-0'
@@ -1246,10 +1261,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   AboutRoute: typeof AboutRoute
-  BetgptLiveRoute: typeof BetgptLiveRoute
   ActuRoute: typeof ActuRouteWithChildren
   ActualitesRoute: typeof ActualitesRouteWithChildren
   AdminRoute: typeof AdminRoute
+  BetgptLiveRoute: typeof BetgptLiveRoute
   BlogRoute: typeof BlogRouteWithChildren
   BundesligaRoute: typeof BundesligaRoute
   CalculateurMiseRoute: typeof CalculateurMiseRoute
@@ -1313,6 +1328,7 @@ export interface RootRouteChildren {
   RapportsPrecisionRoute: typeof RapportsPrecisionRoute
   ResultatMatchIdRoute: typeof ResultatMatchIdRoute
   ScoreMatchIdRoute: typeof ScoreMatchIdRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1338,13 +1354,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/betgpt-live': {
-      id: '/betgpt-live'
-      path: '/betgpt-live'
-      fullPath: '/betgpt-live'
-      preLoaderRoute: typeof BetgptLiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/actu': {
       id: '/actu'
       path: '/actu'
@@ -1364,6 +1373,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/betgpt-live': {
+      id: '/betgpt-live'
+      path: '/betgpt-live'
+      fullPath: '/betgpt-live'
+      preLoaderRoute: typeof BetgptLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog': {
@@ -2017,6 +2033,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatisticsMostCommonScoresRouteImport
       parentRoute: typeof StatisticsRoute
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/statistics/$league/most-common-scores': {
       id: '/statistics/$league/most-common-scores'
       path: '/$league/most-common-scores'
@@ -2231,10 +2254,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
   AboutRoute: AboutRoute,
-  BetgptLiveRoute: BetgptLiveRoute,
   ActuRoute: ActuRouteWithChildren,
   ActualitesRoute: ActualitesRouteWithChildren,
   AdminRoute: AdminRoute,
+  BetgptLiveRoute: BetgptLiveRoute,
   BlogRoute: BlogRouteWithChildren,
   BundesligaRoute: BundesligaRoute,
   CalculateurMiseRoute: CalculateurMiseRoute,
@@ -2298,6 +2321,7 @@ const rootRouteChildren: RootRouteChildren = {
   RapportsPrecisionRoute: RapportsPrecisionRoute,
   ResultatMatchIdRoute: ResultatMatchIdRoute,
   ScoreMatchIdRoute: ScoreMatchIdRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

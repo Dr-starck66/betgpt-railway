@@ -32,7 +32,7 @@ export async function resolve(specifier, context, nextResolve) {
     const abs = withExt(join(SRC, specifier.slice(2)));
     return nextResolve(pathToFileURL(abs).href, context);
   }
-  if ((specifier.startsWith("./") || specifier.startsWith("../")) && !/\.[a-z0-9]+$/i.test(specifier)) {
+  if ((specifier.startsWith("./") || specifier.startsWith("../")) && !/\.(?:ts|tsx|js|mjs|cjs|json|node)$/i.test(specifier)) {
     const parent = context.parentURL ? fileURLToPath(context.parentURL) : process.cwd();
     const abs = withExt(join(dirname(parent), specifier));
     if (abs !== join(dirname(parent), specifier)) return nextResolve(pathToFileURL(abs).href, context);
