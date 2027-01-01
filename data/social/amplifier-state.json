@@ -3,7 +3,7 @@
   "sites": {
     "betgpt": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:32.076Z",
+      "lastCheckedAt": "2027-01-01T13:42:05.304Z",
       "seen": {
         "f60130248d48db11bc": {
           "url": "https://betgpt.live/actualites/manchester-city-18-points-verdict-financier-appel-sanctions-2026-10-12",
@@ -135,13 +135,13 @@
     },
     "gamicnews": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:32.380Z",
+      "lastCheckedAt": "2027-01-01T13:42:05.490Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "bizarre": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:33.267Z",
+      "lastCheckedAt": "2027-01-01T13:42:06.376Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "113acfc5949a8ca9ca": {
@@ -158,7 +158,7 @@
     },
     "freehotels": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:34.014Z",
+      "lastCheckedAt": "2027-01-01T13:42:07.188Z",
       "seen": {
         "8d1925756df5539dba": {
           "url": "https://freehotels.info/news/fr/vignette-collection-grande-chine-2026/",
@@ -195,7 +195,7 @@
     },
     "avocatbelgique": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:34.788Z",
+      "lastCheckedAt": "2027-01-01T13:42:07.711Z",
       "seen": {
         "b24e80016714b0bbd2": {
           "url": "https://avocat-belgique.com/actualites/frais-colis-hors-ue-novembre-2026/",
@@ -211,19 +211,24 @@
           "url": "https://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/",
           "date": "2027-01-01T08:05:37Z",
           "seenAt": "2027-01-01T08:09:34.788Z"
+        },
+        "d10761bacef3866997": {
+          "url": "https://avocat-belgique.com/actualites/pecule-vacances-ouvriers-belgique-cotisations-2027/",
+          "date": "2027-01-01T13:05:54Z",
+          "seenAt": "2027-01-01T13:42:07.711Z"
         }
       },
       "sourceStatus": "VERIFIED"
     },
     "cibao": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:32.676Z",
+      "lastCheckedAt": "2027-01-01T13:42:05.755Z",
       "seen": {},
       "sourceStatus": "VERIFIED"
     },
     "andaluztarija": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T08:09:34.309Z",
+      "lastCheckedAt": "2027-01-01T13:42:07.417Z",
       "seen": {
         "c022035f3d7190f6f1": {
           "url": "https://andaluztarija.com/2021/03/17/concluyen-trabajo-tres-mesas-tecnicas-para-la-transferencia-de-la-variante/",
@@ -1498,6 +1503,34 @@
       "imageUrl": "https://avocat-belgique.com/assets/media/cover-accident-travail-2027.png",
       "text": "Accident du travail en Belgique : ce qui change dans la déclaration au 1er janvier 2027\nhttps://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/?utm_source=twitter&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat",
       "createdAt": "2027-01-01T08:09:34.864Z",
+      "status": "WAIT_X_COST",
+      "remoteId": null,
+      "remoteUrl": null,
+      "claimedRunId": null,
+      "error": null
+    },
+    "instagram:d10761bacef3866997": {
+      "id": "instagram:d10761bacef3866997",
+      "siteId": "avocatbelgique",
+      "network": "instagram",
+      "articleUrl": "https://avocat-belgique.com/actualites/pecule-vacances-ouvriers-belgique-cotisations-2027/",
+      "imageUrl": "https://avocat-belgique.com/assets/media/pecule-2027-hero-1440.webp",
+      "text": "Pécule de vacances des ouvriers en Belgique : ce qui change en 2027\n\nLes cotisations de financement des vacances annuelles des ouvriers augmentent temporairement à partir du 1er janvier 2027. Bien distinguer charges patronales, retenue de solidarité et droits individuels.\n\nhttps://avocat-belgique.com/actualites/pecule-vacances-ouvriers-belgique-cotisations-2027/?utm_source=instagram&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat #Belgique #Pecule #vacances #ouvriers",
+      "createdAt": "2027-01-01T13:42:07.818Z",
+      "status": "WAIT_AUTH",
+      "remoteId": null,
+      "remoteUrl": null,
+      "claimedRunId": null,
+      "error": null
+    },
+    "x:d10761bacef3866997": {
+      "id": "x:d10761bacef3866997",
+      "siteId": "avocatbelgique",
+      "network": "x",
+      "articleUrl": "https://avocat-belgique.com/actualites/pecule-vacances-ouvriers-belgique-cotisations-2027/",
+      "imageUrl": "https://avocat-belgique.com/assets/media/pecule-2027-hero-1440.webp",
+      "text": "Pécule de vacances des ouvriers en Belgique : ce qui change en 2027\nhttps://avocat-belgique.com/actualites/pecule-vacances-ouvriers-belgique-cotisations-2027/?utm_source=twitter&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat",
+      "createdAt": "2027-01-01T13:42:07.818Z",
       "status": "WAIT_X_COST",
       "remoteId": null,
       "remoteUrl": null,
