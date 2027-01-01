@@ -3,8 +3,7 @@
   "sites": {
     "betgpt": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:10.248Z",
-      "sourceStatus": "BLOCKED_SOURCE",
+      "lastCheckedAt": "2027-01-01T08:09:32.076Z",
       "seen": {
         "f60130248d48db11bc": {
           "url": "https://betgpt.live/actualites/manchester-city-18-points-verdict-financier-appel-sanctions-2026-10-12",
@@ -131,17 +130,18 @@
           "date": "2026-11-04T15:57:30.648Z",
           "seenAt": "2026-11-04T16:49:45.244Z"
         }
-      }
+      },
+      "sourceStatus": "VERIFIED"
     },
     "gamicnews": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:10.667Z",
+      "lastCheckedAt": "2027-01-01T08:09:32.380Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {}
     },
     "bizarre": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:11.844Z",
+      "lastCheckedAt": "2027-01-01T08:09:33.267Z",
       "sourceStatus": "BLOCKED_SOURCE",
       "seen": {
         "113acfc5949a8ca9ca": {
@@ -158,8 +158,7 @@
     },
     "freehotels": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:11.979Z",
-      "sourceStatus": "BLOCKED_SOURCE",
+      "lastCheckedAt": "2027-01-01T08:09:34.014Z",
       "seen": {
         "8d1925756df5539dba": {
           "url": "https://freehotels.info/news/fr/vignette-collection-grande-chine-2026/",
@@ -191,11 +190,12 @@
           "date": "2026-11-09",
           "seenAt": "2026-11-09T23:28:43.500Z"
         }
-      }
+      },
+      "sourceStatus": "VERIFIED"
     },
     "avocatbelgique": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:12.868Z",
+      "lastCheckedAt": "2027-01-01T08:09:34.788Z",
       "seen": {
         "b24e80016714b0bbd2": {
           "url": "https://avocat-belgique.com/actualites/frais-colis-hors-ue-novembre-2026/",
@@ -206,19 +206,24 @@
           "url": "https://avocat-belgique.com/actualites/seuils-remuneration-contrats-travail-belgique-2027/",
           "date": "2026-12-31T23:59:52Z",
           "seenAt": "2027-01-01T01:01:26.410Z"
+        },
+        "1e4d0c59a66aa92282": {
+          "url": "https://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/",
+          "date": "2027-01-01T08:05:37Z",
+          "seenAt": "2027-01-01T08:09:34.788Z"
         }
       },
       "sourceStatus": "VERIFIED"
     },
     "cibao": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:11.200Z",
+      "lastCheckedAt": "2027-01-01T08:09:32.676Z",
       "seen": {},
       "sourceStatus": "VERIFIED"
     },
     "andaluztarija": {
       "bootstrapped": true,
-      "lastCheckedAt": "2027-01-01T01:42:12.427Z",
+      "lastCheckedAt": "2027-01-01T08:09:34.309Z",
       "seen": {
         "c022035f3d7190f6f1": {
           "url": "https://andaluztarija.com/2021/03/17/concluyen-trabajo-tres-mesas-tecnicas-para-la-transferencia-de-la-variante/",
@@ -1465,6 +1470,34 @@
       "imageUrl": "https://avocat-belgique.com/assets/media/cover-seuils-travail-2027.png",
       "text": "Contrats de travail en Belgique : quatre montants changent au 1er janvier 2027\nhttps://avocat-belgique.com/actualites/seuils-remuneration-contrats-travail-belgique-2027/?utm_source=twitter&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat",
       "createdAt": "2027-01-01T01:01:26.502Z",
+      "status": "WAIT_X_COST",
+      "remoteId": null,
+      "remoteUrl": null,
+      "claimedRunId": null,
+      "error": null
+    },
+    "instagram:1e4d0c59a66aa92282": {
+      "id": "instagram:1e4d0c59a66aa92282",
+      "siteId": "avocatbelgique",
+      "network": "instagram",
+      "articleUrl": "https://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/",
+      "imageUrl": "https://avocat-belgique.com/assets/media/cover-accident-travail-2027.png",
+      "text": "Accident du travail en Belgique : ce qui change dans la déclaration au 1er janvier 2027\n\nLe portail DRS Accidents du travail ferme pour les déclarations à l’assurance à compter du 1er janvier 2027. Les employeurs du secteur privé passent par leur assureur ; les délais, la prévention et les démarches propres aux accidents graves restent à distinguer.\n\nhttps://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/?utm_source=instagram&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat #Belgique #Accident #travail #change",
+      "createdAt": "2027-01-01T08:09:34.864Z",
+      "status": "WAIT_AUTH",
+      "remoteId": null,
+      "remoteUrl": null,
+      "claimedRunId": null,
+      "error": null
+    },
+    "x:1e4d0c59a66aa92282": {
+      "id": "x:1e4d0c59a66aa92282",
+      "siteId": "avocatbelgique",
+      "network": "x",
+      "articleUrl": "https://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/",
+      "imageUrl": "https://avocat-belgique.com/assets/media/cover-accident-travail-2027.png",
+      "text": "Accident du travail en Belgique : ce qui change dans la déclaration au 1er janvier 2027\nhttps://avocat-belgique.com/actualites/accident-travail-belgique-declaration-assureur-2027/?utm_source=twitter&utm_medium=social&utm_campaign=astra_social_auto\n#droitbelge #avocat",
+      "createdAt": "2027-01-01T08:09:34.864Z",
       "status": "WAIT_X_COST",
       "remoteId": null,
       "remoteUrl": null,
