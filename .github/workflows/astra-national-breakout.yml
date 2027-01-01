@@ -22,19 +22,37 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/national-breakout
-          code="$(curl -sS --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30             -o artifacts/national-breakout/scorecard.json             -w "%{http_code}"             -H 'accept: application/json'             -H 'cache-control: no-cache'             -H 'user-agent: ASTRA-NATIONAL-BREAKOUT/1.0'             https://betgpt.live/api/national-breakout)"
-          if [ "$code" != "200" ]; then
+          code=000
+          for attempt in 1 2 3; do
+            if ! code="$(curl -sS --retry 0 --connect-timeout 10 --max-time 30 -o artifacts/national-breakout/scorecard.json -w "%{http_code}" -H 'accept: application/json' -H 'cache-control: no-cache' -H 'user-agent: ASTRA-NATIONAL-BREAKOUT/1.0' https://betgpt.live/api/national-breakout)"; then
+              echo "::error::ASTRA_NATIONAL_BREAKOUT_TRANSPORT; scorecard validation blocked"
+              exit 1
+            fi
+            if [[ ! "$code" =~ ^[0-9]{3}$ ]]; then
+              echo "::error::ASTRA_NATIONAL_BREAKOUT_INVALID_HTTP_STATUS"
+              exit 1
+            fi
+            case "$code" in
+              200) break ;;
+              429|500|502|503|504)
+                if [ "$attempt" -lt 3 ]; then
+                  echo "::warning::ASTRA_NATIONAL_BREAKOUT_HTTP_$code; bounded transient retry"
+                  sleep 2
+                  continue
+                fi
+                ;;
+            esac
             echo "::error::ASTRA_NATIONAL_BREAKOUT_HTTP_$code; scorecard validation blocked"
             exit 1
-          fi
+          done
           python3 - <<'PY'
           import json
           p="artifacts/national-breakout/scorecard.json"
           data=json.load(open(p,encoding="utf-8"))
-          assert data.get("health")=="PASS", data
-          assert data.get("schema")=="astra-national-breakout/v1", data
-          assert data.get("score") is None or isinstance(data.get("score"), int), data
-          assert data.get("status") in ("UNVERIFIED","FIX","BUILD","ACCELERATE"), data
+          assert data.get("health")=="PASS", "Invalid health"
+          assert data.get("schema")=="astra-national-breakout/v1", "Invalid schema"
+          assert data.get("score") is None or isinstance(data.get("score"), int), "Invalid score"
+          assert data.get("status") in ("UNVERIFIED","FIX","BUILD","ACCELERATE"), "Invalid status"
           actions=data.get("actions") or []
           print("ASTRA_NATIONAL_BREAKOUT_PASS")
           print("score=",data.get("score"),"status=",data.get("status"))
