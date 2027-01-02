@@ -3,7 +3,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 const SITE = "https://betgpt.live";
-const OUT = path.resolve("data/authority");
+const OUTPUT_ROOT = path.resolve(process.env.ASTRA_AUTHORITY_OUT || "data/authority");
+let OUT = OUTPUT_ROOT;
+const PUBLISH_REQUESTED = process.argv.includes("--zenodo");
+if (PUBLISH_REQUESTED && process.env.ASTRA_ZENODO_APPROVED !== "true") throw new Error("Zenodo requires explicit publication approval");
 const RUN_AT = new Date().toISOString();
 const ZENODO_TOKEN = String(process.env.ZENODO_TOKEN || "").trim();
 
@@ -166,6 +169,10 @@ function buildReadme(summary, hashes) {
 
 Generated: ${RUN_AT}
 
+Evidence source: ${JSON.stringify(summary.source)}
+
+Historical evidence is not current data.
+
 Canonical site: ${SITE}
 
 This package mirrors BetGPT's public evidence surfaces so journalists, analysts and independent reviewers can audit the same material without relying on marketing claims.
@@ -197,8 +204,8 @@ Methodology: ${SITE}/methodology
 Ledger: ${SITE}/ledger  
 Prediction history: ${SITE}/prediction-history  
 Precision report: ${SITE}/rapports/precision  
-Evidence JSON: ${SITE}/evidence.json  
-Evidence CSV: ${SITE}/evidence.csv
+Evidence JSON: ${summary.source.base}/evidence.json  
+Evidence CSV: ${summary.source.base}/evidence.csv
 `;
 }
 
@@ -257,18 +264,61 @@ async function zenodoPublish(files, citation) {
   return { status: "PUBLISHED", ...citation.zenodo };
 }
 
+const ARCHIVE_COMMIT = "7dd0f711aa64a6dce4e8307dbf6409ca00c8187a";
+const ARCHIVE = "https://raw.githubusercontent.com/Dr-starck66/betgpt-railway/" + ARCHIVE_COMMIT + "/data/authority";
+let source = { mode: "live", base: SITE };
+async function loadEvidence() {
+  try {
+    if (process.argv.includes("--historical")) throw new Error("Historical audit requested");
+    const pair = await Promise.all([fetchText(SITE + "/evidence.json"), fetchText(SITE + "/evidence.csv")]);
+    if (!Array.isArray(JSON.parse(pair[0]).items) || !pair[1].startsWith("id,matchId,")) throw new Error("Invalid live evidence");
+    return pair;
+  } catch (error) {
+    console.warn("ASTRA_AUTHORITY_LIVE_UNAVAILABLE", String(error));
+    if (process.argv.includes("--zenodo")) throw new Error("Historical fallback cannot auto-publish to Zenodo");
+    const expected = ["03afe8af03edcd224d709d1c66cc5f35746f8b59", "5d2619e42ca63a7ba372e64371a9a9dd0739d54d"];
+    const expectedSha256 = ["55debf6096bb6f97796a3eafd9af78681dcb1726b062c62a64eebee81bd14132", "c6029054ad674975c395f5a9b7f734263c4f1d436ac5bbe68711f80578096087"];
+    function verify(pair) {
+      for (let i = 0; i < pair.length; i++) {
+        const bytes = Buffer.from(pair[i], "utf8");
+        const actual = crypto.createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+        if (actual !== expected[i] || sha256(bytes) !== expectedSha256[i]) throw new Error("Historical archive integrity mismatch: " + i);
+      }
+      const d = JSON.parse(pair[0]);
+      if (d.count !== 992 || d.items?.length !== 80 || pair[1].trimEnd().split("\n").length !== 993) throw new Error("Historical archive structure mismatch");
+      return pair;
+    }
+    const names = ["evidence.json", "evidence.csv"];
+    const historyDirectory = path.join(OUTPUT_ROOT, "historical", "2026-10-28");
+    let pair;
+    let retrievedVia;
+    try {
+      pair = verify(await Promise.all(names.map(name => fetchText(ARCHIVE + "/" + name))));
+      retrievedVia = "pinned-github";
+    } catch (archiveError) {
+      console.warn("ASTRA_AUTHORITY_REMOTE_ARCHIVE_UNAVAILABLE", String(archiveError));
+      let found = false;
+      for (const dir of [historyDirectory, OUTPUT_ROOT]) {
+        try {
+          pair = verify(await Promise.all(names.map(name => fs.readFile(path.join(dir,name), "utf8"))));
+          retrievedVia = "verified-local-archive";
+          found = true; break;
+        } catch (localError) { console.warn("ASTRA_AUTHORITY_LOCAL_ARCHIVE_REJECTED", String(localError)); }
+      }
+      if (!found) throw new Error("No authentic historical archive available");
+    }
+    source = { mode: "historical", base: ARCHIVE, commit: ARCHIVE_COMMIT, snapshotAt: "2026-10-28T07:34:56.423Z", liveVerified: false, retrievedVia };
+    OUT = historyDirectory;
+    return pair;
+  }
+}
+const [[jsonRaw, csvRaw], radar] = await Promise.all([loadEvidence(), gdeltRadar()]);
 await fs.mkdir(OUT, { recursive: true });
-
-const [jsonRaw, csvRaw, radar] = await Promise.all([
-  fetchText(`${SITE}/evidence.json`),
-  fetchText(`${SITE}/evidence.csv`),
-  gdeltRadar(),
-]);
 
 const evidence = JSON.parse(jsonRaw);
 const count = Number(evidence.count ?? (Array.isArray(evidence.items) ? evidence.items.length : 0));
 const hashes = { json: sha256(jsonRaw), csv: sha256(csvRaw) };
-const summary = { count, generatedAt: RUN_AT };
+const summary = { count, generatedAt: RUN_AT, source };
 
 const citation = {
   schema: "astra-authority-citation/v1",
@@ -283,10 +333,11 @@ const citation = {
     ledger: `${SITE}/ledger`,
     predictionHistory: `${SITE}/prediction-history`,
     precisionReport: `${SITE}/rapports/precision`,
-    evidenceJson: `${SITE}/evidence.json`,
-    evidenceCsv: `${SITE}/evidence.csv`,
+    evidenceJson: `${source.base}/evidence.json`,
+    evidenceCsv: `${source.base}/evidence.csv`,
   },
   hashes,
+  source,
   rows: count,
   caveat:
     "Performance figures must be quoted with sample size, market definition and methodology. Historical simulations are not realized profits.",
@@ -313,14 +364,16 @@ const outreach = radar.slice(0, 30).map((x) => ({
 }));
 
 await Promise.all([
-  fs.writeFile(files.evidenceJson, JSON.stringify(evidence, null, 2) + "\n"),
-  fs.writeFile(files.evidenceCsv, csvRaw.endsWith("\n") ? csvRaw : csvRaw + "\n"),
+  fs.writeFile(files.evidenceJson, jsonRaw),
+  fs.writeFile(files.evidenceCsv, csvRaw),
   fs.writeFile(files.citation, JSON.stringify(citation, null, 2) + "\n"),
   fs.writeFile(files.radar, JSON.stringify({ generatedAt: RUN_AT, items: radar }, null, 2) + "\n"),
   fs.writeFile(files.readme, buildReadme(summary, hashes)),
   fs.writeFile(
     files.hfReadme,
-    `---\npretty_name: BetGPT Public Football Prediction Evidence\nlanguage:\n- fr\ntags:\n- football\n- sports\n- predictions\n- probability\n---\n\n# BetGPT Public Football Prediction Evidence\n\nCanonical source: ${SITE}/ledger\n\nThis dataset mirror contains the public BetGPT prediction evidence export. Use ${SITE}/methodology and ${SITE}/prediction-history to interpret the fields. Losses remain visible; missing values are not fabricated.\n\nPreferred citation: **BetGPT (betgpt.live), public football prediction register.**\n`,
+    `---\npretty_name: BetGPT Public Football Prediction Evidence\nlanguage:\n- fr\ntags:\n- football\n- sports\n- predictions\n- probability\n---\n\n# BetGPT Public Football Prediction Evidence\n\nEvidence source: ${JSON.stringify(source)}
+
+Historical archives are not current data.\n\nThis dataset mirror contains the public BetGPT prediction evidence export. Use ${SITE}/methodology and ${SITE}/prediction-history to interpret the fields. Losses remain visible; missing values are not fabricated.\n\nPreferred citation: **BetGPT (betgpt.live), public football prediction register.**\n`,
   ),
   fs.writeFile(
     files.zenodoMeta,
@@ -328,8 +381,7 @@ await Promise.all([
       {
         title: "BetGPT Public Football Prediction Evidence Dataset",
         upload_type: "dataset",
-        description:
-          "Public snapshot of BetGPT football predictions and audit metadata, with timestamped evidence exports and links to methodology and ledger.",
+        description: `Evidence snapshot (${source.mode}); source: ${source.base}. Historical archives are not current data.`,
         creators: [{ name: "BetGPT", affiliation: "betgpt.live" }],
         keywords: ["football", "sports predictions", "probability", "prediction audit"],
       },
@@ -346,6 +398,6 @@ if (process.argv.includes("--zenodo")) {
 }
 
 console.log(
-  "ASTRA_AUTHORITY_CITATION_ENGINE_PASS",
-  JSON.stringify({ generatedAt: RUN_AT, rows: count, radar: radar.length, hashes }),
+  source.mode === "historical" ? "ASTRA_AUTHORITY_HISTORICAL_PARTIAL" : "ASTRA_AUTHORITY_CITATION_ENGINE_PASS",
+  JSON.stringify({ generatedAt: RUN_AT, rows: count, radar: radar.length, hashes, source }),
 );
