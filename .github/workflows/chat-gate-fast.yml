@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json,urllib.request
+          import json,urllib.request,urllib.error
           url="https://betgpt.live/api/chat"
           memory={
             "sarcasticIntensity":100,
@@ -35,9 +35,13 @@ jobs:
           def ask(messages):
             payload=json.dumps({"messages":messages,"requestedMode":"ROAST","userMemory":memory}).encode()
             req=urllib.request.Request(url,data=payload,headers={"content-type":"application/json","user-agent":"BetGPT-Personality-Gate/1.0"},method="POST")
-            with urllib.request.urlopen(req,timeout=25) as r:
-              assert r.status==200
-              return json.load(r)
+            try:
+              with urllib.request.urlopen(req,timeout=25) as r:
+                if r.status != 200 or r.geturl() != url or r.headers.get_content_type() != 'application/json':
+                  raise SystemExit("::error::CHAT_UNEXPECTED_RESPONSE")
+                return json.load(r)
+            except urllib.error.HTTPError as error:
+              raise SystemExit(f"::error::CHAT_POST_HTTP_{error.code} route=/api/chat") from None
           first=ask([{"role":"user","content":"Mon combiné de 12 matchs est sûr à 100 %, je mets tout.","timestamp":1}])
           assert first.get("text","").strip()
           assert first.get("punchline",{}).get("text","").strip(), first

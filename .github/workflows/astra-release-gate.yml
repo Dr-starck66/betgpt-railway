@@ -68,13 +68,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "${GITHUB_EVENT_NAME:-}" == schedule ]]; then
+            mkdir -p artifacts/astra-release-gate
+            for api in health astra-revision; do
+              code=$(curl -sS -o /dev/null --connect-timeout 4 --max-time 8 -w '%{http_code}' "https://betgpt.live/api/$api" || true)
+              echo "$api $code" >> artifacts/astra-release-gate/routes.txt
+              case "$code" in
+                404|405|410) echo "::error::RELEASE_ROUTE_UNAVAILABLE /api/$api HTTP $code"; exit 1 ;;
+              esac
+            done
+          fi
           for i in $(seq 1 18); do
             if node scripts/astra-green-release-sync.mjs; then
               echo "ASTRA_GREEN_CONVERGENCE_PASS attempt=$i"
               exit 0
             fi
             echo "ASTRA_GREEN_CONVERGENCE_WAIT attempt=$i"
-            sleep 10
+            if (( i < 18 )); then sleep 10; fi
           done
           echo "ASTRA_GREEN_CONVERGENCE_FAIL after=18"
           exit 1

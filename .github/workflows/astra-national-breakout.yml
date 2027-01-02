@@ -23,14 +23,18 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/national-breakout
           code="$(curl -sS --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30             -o artifacts/national-breakout/scorecard.json             -w "%{http_code}"             -H 'accept: application/json'             -H 'cache-control: no-cache'             -H 'user-agent: ASTRA-NATIONAL-BREAKOUT/1.0'             https://betgpt.live/api/national-breakout)"
-          test "$code" = "200"
+          if [[ "$code" != 200 ]]; then
+            printf '{"http":"%s","endpoint":"/api/national-breakout"}\n' "$code" > artifacts/national-breakout/scorecard.json
+            echo "::error::NATIONAL_BREAKOUT_HTTP_$code"
+            exit 1
+          fi
           python3 - <<'PY'
           import json
           p="artifacts/national-breakout/scorecard.json"
           data=json.load(open(p,encoding="utf-8"))
           assert data.get("health")=="PASS", data
           assert data.get("schema")=="astra-national-breakout/v1", data
-          assert data.get("score") is None or isinstance(data.get("score"), int), data
+          assert data.get("score") is None or type(data.get("score")) is int, data
           assert data.get("status") in ("UNVERIFIED","FIX","BUILD","ACCELERATE"), data
           actions=data.get("actions") or []
           print("ASTRA_NATIONAL_BREAKOUT_PASS")
